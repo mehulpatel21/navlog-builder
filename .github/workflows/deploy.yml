@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Acceptance tests
-        run: node test/run.js && node test/weather.test.js && node test/chart.test.js
+        run: node test/run.js && node test/weather.test.js && node test/chart.test.js && node test/teach.test.js
       - name: Build site
         run: python3 build.py
       - name: Fetch weather (METAR, TAF)

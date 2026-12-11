@@ -288,7 +288,7 @@
         from: A0.name, to: A1.name, custom: !!A1.custom, turn: !!A1.turn, note: A1.note, distNm: li.nm, remNm: total - A1.d, tc: tc, alt: show.alt, altLabel: climbed ? (show.climb ? '↑' : '') + Math.round(show.alt) : String(Math.round(show.alt)),
         climbs: climbed, windDir: show.w.dir, windSpd: show.w.spd, oat: show.w.oat, tas: show.tas, wca: show.tri.wca, th: norm360(th),
         varE: varE, va: -varE, mh: mh, dev: dev, ch: norm360(mh + dev), gs: li.nm / legMin * 60, eteMin: legMin, etaClock: clock,
-        legGal: legGal, fuelUsed: fuelUsed, fuelRem: (p.fobGal == null ? ac.usableGal : p.fobGal) - fuelUsed, lat: A1.lat, lon: A1.lon
+        legGal: legGal, gph: show.gph || null, fuelUsed: fuelUsed, fuelRem: (p.fobGal == null ? ac.usableGal : p.fobGal) - fuelUsed, lat: A1.lat, lon: A1.lon
       });
     }
     var last = out.legs[out.legs.length - 1];

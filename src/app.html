@@ -1,5 +1,5 @@
 <title>Navlog Builder</title>
-<meta name="claude:search" content="A phone-first VFR navigation log builder for airports in the lower 48 states, Alaska and Puerto Rico. Pick two airports, set altitude, winds and aircraft, and it computes every leg: true course, wind correction, headings, magnetic variation, groundspeed, times and fuel, with a flight profile drawing. Shows the route on the real FAA sectional, where you tap to add checkpoints or turn points, with terrain along the course. Includes aircraft settings, a compass deviation card and a release log. Similar to a flight planner or E6B navlog worksheet.">
+<meta name="claude:search" content="A phone-first VFR navigation log builder that also teaches the E6B and plotter method, for airports in the lower 48 states, Alaska and Puerto Rico. Pick two airports, set altitude, winds and aircraft, and it computes every leg: true course, wind correction, headings, magnetic variation, groundspeed, times and fuel, with a flight profile drawing. Shows the route on the real FAA sectional, where you tap to add checkpoints or turn points, with terrain along the course. Includes aircraft settings, a compass deviation card and a release log. Similar to a flight planner or E6B navlog worksheet.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -93,6 +93,33 @@ table.nl td.big{font-weight:700;color:var(--mag)}
 .rel ul{margin:0;padding-left:18px;font-size:15px}
 .rel .hint{margin:0}
 @media(min-width:900px){.fig{height:320px}}
+button.cell{border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+button.cell:hover,td.g:hover{background:var(--magbg)}
+td.g{cursor:pointer}td.g.l{text-align:left}
+button.ch{background:none;border:0;color:inherit;cursor:pointer;padding:0;font:inherit}
+button.vor{background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.ovl{position:fixed;inset:0;z-index:60;background:rgba(13,21,36,.55);display:flex;align-items:flex-end;justify-content:center}
+.gsheet{background:var(--card);color:var(--ink);width:min(720px,100%);max-height:88svh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(18px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+@media(min-width:900px){.ovl{align-items:center}.gsheet{border-radius:18px;max-height:86vh}}
+.gans{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.gans b{font:700 40px/1 'JetBrains Mono',monospace;color:var(--mag)}
+.gfig{background:var(--tint);border-radius:12px;padding:8px}
+.gfig svg{width:100%;height:auto;display:block}
+.gfig .t{font:11px 'JetBrains Mono',monospace;fill:var(--soft)}
+.gfig .b{font:600 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--tint);stroke-width:4px}
+.gfig .m{fill:var(--mag)}
+.tool h3{font-size:16px;margin-bottom:6px}
+.tool ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.gnav{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.gnav .btn{min-height:46px;font-size:15px}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lesson ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.given{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.ans .res{font-size:13px;font-weight:600;min-height:20px}
+.ans .res.ok{color:var(--good)}.ans .res.no{color:var(--bad)}
+.score{font:700 15px 'JetBrains Mono',monospace}
 /*LEAFLET_CSS*/
 .mapbox{position:relative;isolation:isolate;z-index:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#E9E4D3}
 #map{height:520px;width:100%;background:#E9E4D3;font:13px Inter,sans-serif}
@@ -134,8 +161,8 @@ table.nl td.big{font-weight:700;color:var(--mag)}
 @media(max-width:899px){
 .grid2{grid-template-columns:minmax(0,1fr)}
 nav.tabs{display:none}
-nav.bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
-nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px Inter,sans-serif;color:var(--soft);background:none;border:0;min-height:54px;justify-content:center;cursor:pointer}
+nav.bottom{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px Inter,sans-serif;color:var(--soft);background:none;border:0;min-height:54px;justify-content:center;cursor:pointer}
 nav.bottom button[aria-current=page]{color:var(--mag);font-weight:700}
 .summary{display:flex;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:19;background:var(--navy);color:#F7F5EE;justify-content:space-between;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px));font:600 14px 'JetBrains Mono',monospace}
 .summary span{white-space:nowrap}
@@ -148,8 +175,8 @@ main{padding-bottom:150px}
 </style>
 
 <header class="top"><div class="wrap bar">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.3</span></div>
-<nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="weather">Weather</button><button data-v="navlog">Navlog</button><button data-v="settings">Aircraft settings</button></nav>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.4</span></div>
+<nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="weather">Weather</button><button data-v="navlog">Navlog</button><button data-v="learn">Learn</button><button data-v="settings">Aircraft settings</button></nav>
 </div></header>
 
 <main class="wrap">
@@ -221,9 +248,16 @@ main{padding-bottom:150px}
 <div class="seg" role="group" aria-label="View"><button id="vCards" aria-pressed="true">Leg cards</button><button id="vTable" aria-pressed="false">Full table</button></div>
 </div>
 <div class="kpis" id="nlKpis"></div>
-<p class="hint">Tap a checkpoint name to rename it. Compass heading includes your deviation card.</p>
+<p class="hint">Tap any number to see how to work it out with an E6B, plotter and sectional. Tap a checkpoint name to rename it.</p>
 <div id="nlBody"></div>
 <div class="stack" id="nlMsgs"></div>
+</div>
+</section>
+
+<section class="view" id="v-learn" hidden>
+<div class="stack">
+<div class="row"><h1 style="font-size:clamp(28px,4vw,40px)">Learn the hand method</h1><div class="seg" role="group" aria-label="Learn or practice"><button id="lLearn" type="button" aria-pressed="true">Lessons</button><button id="lPrac" type="button" aria-pressed="false">Practice</button></div></div>
+<div id="learnBody"></div>
 </div>
 </section>
 
@@ -270,11 +304,13 @@ main{padding-bottom:150px}
 </main>
 
 <div class="summary" id="sumbar" aria-live="polite"></div>
+<div class="ovl" id="guide" hidden><div class="gsheet" role="dialog" aria-modal="true" aria-labelledby="gTitle" id="gBody"></div></div>
 <nav class="bottom" aria-label="Sections">
 <button data-v="plan" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z M7 4.5H5v16.5h14V4.5h-2 M8.5 11h7 M8.5 15h5"/></svg>Plan</button>
 <button data-v="chart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/></svg>Chart</button>
 <button data-v="weather"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/></svg>Weather</button>
 <button data-v="navlog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z M4 10h16 M4 14.5h16 M10 5v14"/></svg>Navlog</button>
+<button data-v="learn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 5.5v2 M12 16.5v2 M5.5 12h2 M16.5 12h2 M12 12 L15.5 8.5"/></svg>Learn</button>
 <button data-v="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Aircraft</button>
 </nav>
 
@@ -282,17 +318,18 @@ main{padding-bottom:150px}
 <script>/*ENGINE*/</script>
 <script>/*WEATHER*/</script>
 <script>/*CHART*/</script>
+<script>/*TEACH*/</script>
 <script>/*LEAFLET*/</script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const E = window.NavEngine, WX = window.NavWeather, NC = window.NavChart, wmm = E.makeWMM(window.WMM2025);
+const E = window.NavEngine, WX = window.NavWeather, NC = window.NavChart, NT = window.NavTeach, wmm = E.makeWMM(window.WMM2025);
 const RELEASES = [
   { v: 'Build 0.1 · Engine', date: 'Dec 11, 2026', status: 'done', items: ['Airport lookup: 16,807 airports in the lower 48, Alaska and Puerto Rico (OurAirports, public domain)', 'True course and distance on the WGS-84 ellipsoid; magnetic variation from NOAA WMM-2025', 'Checkpoints every 5 to 20 NM, renamable', 'Climb from the POH time-fuel-distance table, with an optional altitude hold for Class B shelves', 'Cruise from the POH table at your RPM, corrected for temperature', 'Wind triangle, headings, groundspeed, ETE, ETA and fuel per leg', 'VFR altitude rule, top of descent and reserve checks', 'Leg cards and full table; aircraft settings and compass deviation card'], checks: '54 of 54 passed', notes: 'Distances and courses match WGS-84 reference to 0.01 NM; variation matches NOAA WMM-2025 at 11 points incl. Alaska and Puerto Rico; both worked navlogs (KCDW to KAVP, KCDW to KMSV) reproduced within ±1° heading, ±1 kt, ±0.1 gal. Climb legs differ by up to 8 s from the hand log, which used a rounded 80 KTAS climb; the app derives 77 KTAS from the POH climb speed.' },
   { v: 'Build 0.2 · Live weather', date: 'Dec 11, 2026', status: 'done', items: ['Hosted on GitHub Pages with its own web address', 'METARs and TAFs for the lower 48, Alaska and Puerto Rico, refreshed every 15 minutes', 'Nearest TAF used and named when an airport has none', 'Plain-English decoding and the TAF period for your departure and arrival times', 'Winds aloft per leg and time from NOAA GFS/HRRR (Open-Meteo), with hand entry as a fallback', 'Cloud clearance check with a suggested altitude', 'Freshness on every item, refresh, offline copy, and an in-app notice when a TAF on your route is amended', 'Times over an hour shown as h:mm:ss; altitude suggestions remind you to check terrain, which the app does not know yet'], checks: '78 of 78 passed', notes: '24 new weather checks: real METAR and TAF decoding, TAF period selection incl. TEMPO, cloud clearance and suggested altitudes east and west, freshness, nearest station, and the live-wind navlog matching the worked KCDW to KAVP log within ±1° and ±0.4 kt. Plus the 54 engine checks. Live-checked on KCDW to KAVP, PANC to PAFA and TJSJ to TJPS. Amendment notices show inside the app; phone push notifications need a later build.' },
   { v: 'Build 0.3 · Real chart', date: 'Dec 11, 2026', status: 'done', items: ['The live FAA VFR sectional with your route, checkpoints and turn points drawn on it (Puerto Rico uses the FAA terminal area chart, which is the FAA chart that covers it)', 'Tap the chart to add a checkpoint: within 2 NM of course it is placed on the course line and noted as left or right of it', 'Farther away, fly over it: the route bends there and every leg, heading and altitude-rule check follows the new path', 'Taps snap to the nearest airport or VOR; automatic checkpoints are named after a nearby airport or VOR when one is within 3 NM', 'VOR cross-check for every checkpoint: nearest VOR, frequency, radial and distance', 'Terrain along the course and 2 NM either side, drawn under the flight profile, with a warning under 1,000 ft clearance and terrain used in altitude suggestions', 'Chart tab on the phone; the chart sits on the Plan page on a computer'], checks: '120 of 120 passed', notes: '42 new checks on three routes (KCDW to KAVP, PANC to PAFA, TJSJ to TJPS) against WGS-84 reference values: tapped and turn-route checkpoints land within 0.0001 NM of their computed positions (target 0.5 NM), off-course distances within 0.001 NM, plus snapping, VOR radials and terrain clearance. The 78 earlier checks still pass, and a route with no turn points gives exactly the Build 0.2 navlog. Terrain is a 90 m elevation model and leaves out towers and other obstacles. The VOR list comes from OurAirports and may include VORs since decommissioned, so confirm on the sectional.' },
-  { v: 'Build 0.4 · Teach', status: 'next', items: ['How to fill each box with an E6B and plotter, Learn, Practice mode'] },
+  { v: 'Build 0.4 · Teach', date: 'Dec 11, 2026', status: 'done', items: ['Tap any number on the navlog (cards or table) to see how to work it out by hand with your own numbers', 'Steps for the metal E6B wind side and calculator side, the plotter, the sectional, the POH and the compass card, plus a quick mental check', 'Pictures of the E6B wind face with your grommet and wind dot, and of the calculator scales for time and fuel', 'Learn: five short lessons (course and distance, wind triangle, true to compass heading, time-speed-distance-fuel, picking an altitude)', 'Practice: endless numbered problems, graded to ±2°, ±2 kt, ±0:30 and ±0.2 gal, with a running score and a Show me how button', 'Learn tab on phone and computer'], checks: '137 of 137 passed', notes: '17 new checks: every one of 18 boxes on every leg has steps whose answer matches the navlog; the true-magnetic-compass chain holds on every leg; the E6B wind-dot method matches the wind-triangle formula in 96 cases to 1e-14 kt; both paper navlogs are reproduced by the hand method (WCA within 1° on all 13 legs, GS within 1 kt on cruise legs); the mental drift check stays within 3°; 500 practice problems are solvable and grading handles tolerances, blanks, mm:ss and headings across north.' },
   { v: 'Build 0.5 · Export', status: 'next', items: ['PDF on the Century Air form and a blank practice copy'] },
   { v: 'Build 1.0 · Release', status: 'next', items: ['Install to home screen and full offline use'] }
 ];
@@ -574,18 +611,86 @@ function renderNavlog() {
   const body = $('nlBody'); if (!NL || !NL.legs.length) { body.innerHTML = ''; return; }
   const [hh, mi] = (S.time || '12:00').split(':').map(Number), fob = (+S.fob).toFixed(1);
   if (S.view === 'table') {
-    const rows = NL.legs.map(l => `<tr><td>${esc(nameOf(l))}</td><td>${esc(l.altLabel)}</td><td>${r3(l.windDir)}/${Math.round(l.windSpd)}</td><td>${sgn(l.oat)}°</td><td>${Math.round(l.tas)}</td><td>${r3(l.tc)}</td><td>${sgn(l.wca)}</td><td>${r3(l.th)}</td><td>${sgn(l.va)}</td><td>${r3(l.mh)}</td><td>${sgn(l.dev)}</td><td class="big">${r3(l.ch)}</td><td>${l.distNm.toFixed(1)}</td><td>${l.remNm.toFixed(1)}</td><td>${Math.round(l.gs)}</td><td>${mmss(l.eteMin)}</td><td>${clk(l.etaClock)}</td><td>${l.legGal.toFixed(1)}</td><td>${l.fuelRem.toFixed(1)}</td><td style="text-align:left">${esc(vorTxt(l))}</td></tr>`).join('');
+    const tg = (i, f, v, cls) => `<td class="g${cls ? ' ' + cls : ''}" data-g="${f}" data-i="${i}" tabindex="0">${v}</td>`;
+    const rows = NL.legs.map((l, i) => `<tr><td>${esc(nameOf(l))}</td>${tg(i, 'Alt', esc(l.altLabel))}${tg(i, 'Wind', r3(l.windDir) + '/' + Math.round(l.windSpd))}${tg(i, 'Temp', sgn(l.oat) + '°')}${tg(i, 'TAS', Math.round(l.tas))}${tg(i, 'TC', r3(l.tc))}${tg(i, 'WCA', sgn(l.wca))}${tg(i, 'TH', r3(l.th))}${tg(i, 'VA', sgn(l.va))}${tg(i, 'MH', r3(l.mh))}${tg(i, 'DEV', sgn(l.dev))}${tg(i, 'CH', r3(l.ch), 'big')}${tg(i, 'Dist', l.distNm.toFixed(1))}<td>${l.remNm.toFixed(1)}</td>${tg(i, 'GS', Math.round(l.gs))}${tg(i, 'ETE', mmss(l.eteMin))}${tg(i, 'ETA', clk(l.etaClock))}${tg(i, 'Fuel', l.legGal.toFixed(1))}${tg(i, 'Fuel rem', l.fuelRem.toFixed(1))}${tg(i, 'VOR', esc(vorTxt(l)), 'l')}</tr>`).join('');
     body.innerHTML = `<div class="scroll"><table class="nl"><thead><tr><th>Checkpoint</th><th>Alt</th><th>Wind</th><th>Temp</th><th>TAS</th><th>TC</th><th>WCA</th><th>TH</th><th>VA</th><th>MH</th><th>DEV</th><th>CH</th><th>Dist</th><th>Rem</th><th>GS</th><th>ETE</th><th>ETA</th><th>Fuel</th><th>Fuel rem</th><th>VOR check</th></tr></thead><tbody>
 <tr class="dep"><td><b>${esc(DEP.id)}</b> · depart ${clk(hh * 60 + mi)}</td><td>${DEP.elev}</td><td colspan="10" style="text-align:left;font-family:Inter,sans-serif;color:var(--soft)">Start, taxi, takeoff ${(+S.taxi).toFixed(1)} gal</td><td></td><td>${NL.totalNm.toFixed(1)}</td><td></td><td></td><td>${clk(hh * 60 + mi)}</td><td></td><td>${fob}</td><td></td></tr>${rows}</tbody>
 <tfoot><tr><td>Totals</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${NL.totalNm.toFixed(1)}</td><td></td><td></td><td>${mmss(NL.eteMin)}</td><td></td><td>${NL.fuelUsed.toFixed(1)}</td><td>${NL.fuelRem.toFixed(1)}</td><td></td></tr></tfoot></table></div>`;
     return;
   }
   const cell = (k, v) => `<div class="cell"><small>${k}</small><b>${v}</b></div>`;
+  const gcell = (i, k, v) => `<button type="button" class="cell g" data-g="${k}" data-i="${i}"><small>${k}</small><b>${v}</b></button>`;
   const dep = `<article class="leg dep"><div class="hd"><div><div class="eyebrow">DEPART ${clk(hh * 60 + mi)}</div><div class="nm">${esc(DEP.id)} · ${esc(DEP.name)}</div></div></div><div class="cells">${cell('Elev', DEP.elev)}${cell('To go', NL.totalNm.toFixed(1))}${cell('Fuel', fob)}${cell('Taxi', '−' + (+S.taxi).toFixed(1))}</div></article>`;
-  body.innerHTML = '<div class="legs">' + dep + NL.legs.map((l, i) => `<article class="leg"><div class="hd"><div style="flex:1"><div class="eyebrow">LEG ${i + 1} · ETA ${clk(l.etaClock)}</div><input class="nm" data-k="${esc(l.to)}" value="${esc(nameOf(l))}" aria-label="Checkpoint name"></div><div class="ch"><small>Compass hdg</small><b>${r3(l.ch)}</b></div></div>
-<div class="cells">${cell('Alt', esc(l.altLabel))}${cell('Wind', r3(l.windDir) + '/' + Math.round(l.windSpd))}${cell('TC', r3(l.tc))}${cell('WCA', sgn(l.wca))}${cell('TH', r3(l.th))}${cell('VA', sgn(l.va))}${cell('MH', r3(l.mh))}${cell('DEV', sgn(l.dev))}${cell('Dist', l.distNm.toFixed(1))}${cell('GS', Math.round(l.gs))}${cell('ETE', mmss(l.eteMin))}${cell('Fuel rem', l.fuelRem.toFixed(1))}</div>${l.vor ? `<div class="vor">VOR check: ${esc(vorTxt(l))}</div>` : ''}</article>`).join('') + '</div>';
+  body.innerHTML = '<div class="legs">' + dep + NL.legs.map((l, i) => `<article class="leg"><div class="hd"><div style="flex:1"><div class="eyebrow">LEG ${i + 1} · ETA ${clk(l.etaClock)}</div><input class="nm" data-k="${esc(l.to)}" value="${esc(nameOf(l))}" aria-label="Checkpoint name"></div><button type="button" class="ch" data-g="CH" data-i="${i}"><small>Compass hdg</small><b>${r3(l.ch)}</b></button></div>
+<div class="cells">${gcell(i, 'Alt', esc(l.altLabel))}${gcell(i, 'Wind', r3(l.windDir) + '/' + Math.round(l.windSpd))}${gcell(i, 'TC', r3(l.tc))}${gcell(i, 'WCA', sgn(l.wca))}${gcell(i, 'TH', r3(l.th))}${gcell(i, 'VA', sgn(l.va))}${gcell(i, 'MH', r3(l.mh))}${gcell(i, 'DEV', sgn(l.dev))}${gcell(i, 'Dist', l.distNm.toFixed(1))}${gcell(i, 'GS', Math.round(l.gs))}${gcell(i, 'ETE', mmss(l.eteMin))}${gcell(i, 'Fuel rem', l.fuelRem.toFixed(1))}</div>${l.vor ? `<button type="button" class="vor" data-g="VOR" data-i="${i}">VOR check: ${esc(vorTxt(l))}</button>` : ''}</article>`).join('') + '</div>';
   body.querySelectorAll('input.nm').forEach(inp => inp.addEventListener('change', () => { S.names[inp.dataset.k] = inp.value.trim(); save(); }));
 }
+/* ---------- Teach: how-to guide, lessons, practice ---------- */
+let GUIDE = null;
+function openGuide(field, i, leg) {
+  const l = leg || NL.legs[i]; if (!l) return;
+  GUIDE = { field, i, leg };
+  const [hh, mi] = (S.time || '12:00').split(':').map(Number);
+  const g = NT.guide(field, l, { totalNm: leg ? null : NL.totalNm, prevEtaClock: leg ? null : i ? NL.legs[i - 1].etaClock : hh * 60 + mi, prevFuelRem: leg ? null : i ? NL.legs[i - 1].fuelRem : (+S.fob) - (+S.taxi) });
+  if (!g) return;
+  const W = Math.min(660, window.innerWidth - 60);
+  let fig = '';
+  if (g.fig === 'wind') fig = NT.windFaceSvg(W, 260, l);
+  if (g.fig === 'time') fig = NT.slideSvg(W, 150, Math.round(l.gs), l.distNm, l.eteMin, { rate: 'GS ' + Math.round(l.gs), top: l.distNm.toFixed(1) + ' NM', bottom: mmss(l.eteMin) });
+  if (g.fig === 'fuel' && l.gph) fig = NT.slideSvg(W, 150, l.gph, l.legGal, l.eteMin, { rate: l.gph.toFixed(1) + ' gal/h', top: l.legGal.toFixed(1) + ' gal', bottom: l.eteMin.toFixed(1) + ' min' });
+  const order = NT.FIELDS, k = order.indexOf(field), prev = order[(k + order.length - 1) % order.length], next = order[(k + 1) % order.length];
+  $('gBody').innerHTML = `<div class="row"><div class="hint">${leg ? 'Practice problem' : `Leg ${i + 1} · ${esc(l.from === DEP.id ? DEP.id : nameOfTo(l.from))} → ${esc(nameOf(l))}`}</div><button class="btn ghost" type="button" id="gClose" style="min-height:40px;padding:0 14px">Close</button></div>
+<div class="gans"><div><h2 id="gTitle" style="font-size:26px">${esc(g.title)}</h2><p class="hint" style="margin-top:4px">${esc(g.what)}</p></div><b>${esc(g.answer)}</b></div>
+${fig ? `<div class="gfig">${fig}</div>` : ''}
+${g.tools.map(t => `<div class="tool"><h3>${esc(t.name)}</h3><ol>${t.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>`).join('')}
+${g.check ? `<p class="hint">${esc(g.check)}</p>` : ''}
+<div class="gnav"><button class="btn ghost" type="button" data-gn="${esc(prev)}">← ${esc(prev)}</button><button class="btn ghost" type="button" data-gn="${esc(next)}">${esc(next)} →</button></div>`;
+  $('guide').hidden = false; document.body.style.overflow = 'hidden';
+  setTimeout(() => { const c = $('gClose'); if (c) c.focus(); }, 30);
+}
+const nameOfTo = id => { const l = NL.legs.find(x => x.to === id); return l ? nameOf(l) : id; };
+function closeGuide() { $('guide').hidden = true; document.body.style.overflow = ''; GUIDE = null; }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-g]'); if (t) { openGuide(t.dataset.g, +t.dataset.i); return; }
+  const n = e.target.closest && e.target.closest('[data-gn]'); if (n && GUIDE) { openGuide(n.dataset.gn, GUIDE.i, GUIDE.leg); return; }
+  if (e.target.id === 'gClose' || e.target.id === 'guide') closeGuide();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && GUIDE) closeGuide(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('td[data-g]')) { e.preventDefault(); openGuide(e.target.dataset.g, +e.target.dataset.i); } });
+
+let PB = null;
+const PF = [['wca', 'WCA (°, + right)'], ['th', 'True heading'], ['mh', 'Magnetic heading'], ['ch', 'Compass heading'], ['gs', 'Groundspeed (kt)'], ['ete', 'ETE (mm:ss)'], ['fuel', 'Fuel (gal)']];
+function practiceLeg(p) {
+  const g = p.given, a = p.answer;
+  return { from: 'A', to: 'B', tc: g.tc, tas: g.tas, windDir: g.wdir, windSpd: g.wspd, oat: 0, alt: 4500, altLabel: '4500', wca: a.wca, th: a.th, varE: g.varE, va: -g.varE, mh: a.mh, dev: g.dev, ch: a.ch, gs: a.gs, distNm: g.dist, eteMin: a.ete, etaClock: 0, legGal: a.fuel, gph: g.gph, fuelRem: 0 };
+}
+function renderLearn() {
+  const prac = S.learnTab === 'practice';
+  $('lLearn').setAttribute('aria-pressed', String(!prac)); $('lPrac').setAttribute('aria-pressed', String(prac));
+  if (!prac) {
+    $('learnBody').innerHTML = `<p class="hint" style="margin-bottom:12px">Short lessons on how each navlog box is worked by hand. On the Navlog page, tap any number to see these steps with your own route.</p><div class="lessons">${NT.LESSONS.map((x, n) => `<article class="lesson"><div class="row"><h2 style="font-size:19px;margin:0">${n + 1}. ${esc(x.title)}</h2><span class="hint">${esc(x.time)}</span></div><ul>${x.body.map(b => `<li>${esc(b)}</li>`).join('')}</ul></article>`).join('')}</div>`;
+    return;
+  }
+  if (!S.practice) S.practice = { seed: 1, done: 0, right: 0 };
+  PB = NT.problem(S.practice.seed); const g = PB.given;
+  const giv = [['True course', String(g.tc).padStart(3, '0') + '°'], ['TAS', g.tas + ' kt'], ['Wind', String(g.wdir).padStart(3, '0') + '° / ' + g.wspd + ' kt'], ['Variation', Math.abs(g.varE) + '°' + (g.varE >= 0 ? 'E' : 'W')], ['Deviation', sgn(g.dev) + '°'], ['Distance', g.dist + ' NM'], ['Fuel flow', g.gph + ' gal/h']];
+  $('learnBody').innerHTML = `<div class="grid2"><div class="card stack"><div class="row"><h2 style="margin:0">Problem ${S.practice.seed}</h2><span class="score">${S.practice.right}/${S.practice.done} boxes right</span></div>
+<p class="hint">Work this leg with your E6B, then enter your answers. Right within ±2°, ±2 kt, ±0:30 and ±0.2 gal, like a checkride.</p>
+<div class="given">${giv.map(([k, v]) => `<div class="kpi"><small>${k}</small><b style="font-size:17px">${v}</b></div>`).join('')}</div></div>
+<div class="card stack"><div class="ans">${PF.map(([f, lab]) => `<label class="f" for="pa_${f}">${lab}<input id="pa_${f}" inputmode="decimal" autocomplete="off"><span class="res" id="pr_${f}"></span></label>`).join('')}</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="pCheck">Check my answers</button><button class="btn ghost" type="button" id="pHow">Show me how</button><button class="btn ghost" type="button" id="pNew">New problem</button></div></div></div>`;
+  $('pCheck').addEventListener('click', () => {
+    let right = 0, any = 0;
+    PF.forEach(([f]) => { const r = NT.check(PB, f, $('pa_' + f).value), el = $('pr_' + f); if (r.empty) { el.textContent = ''; el.className = 'res'; return; } any++; if (r.ok) right++;
+      const want = f === 'ete' ? mmss(PB.answer.ete) : f === 'fuel' ? PB.answer.fuel.toFixed(1) : f === 'gs' ? Math.round(PB.answer.gs) : f === 'wca' ? sgn(PB.answer.wca) : r3(PB.answer[f]);
+      el.textContent = r.ok ? '✓ Right (' + want + ')' : '✗ Answer ' + want; el.className = 'res ' + (r.ok ? 'ok' : 'no'); });
+    if (any) { S.practice.done += any; S.practice.right += right; save(); document.querySelector('.score').textContent = `${S.practice.right}/${S.practice.done} boxes right`; }
+  });
+  $('pHow').addEventListener('click', () => openGuide('WCA', 0, practiceLeg(PB)));
+  $('pNew').addEventListener('click', () => { S.practice.seed++; save(); renderLearn(); });
+}
+$('lLearn').addEventListener('click', () => { S.learnTab = 'lessons'; save(); renderLearn(); });
+$('lPrac').addEventListener('click', () => { S.learnTab = 'practice'; save(); renderLearn(); });
+
 /* ---------- Sectional chart ---------- */
 const SEC = 'https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Sectional/MapServer/tile/{z}/{y}/{x}';
 const TAC = 'https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Terminal/MapServer/tile/{z}/{y}/{x}';
@@ -672,7 +777,8 @@ const DESK = window.matchMedia('(min-width:900px)');
 function placeMap() { const slot = $(DESK.matches ? 'slotDesk' : 'slotPhone'); if ($('mapCard').parentNode !== slot) slot.appendChild($('mapCard')); if (MAP) setTimeout(() => { MAP.invalidateSize(); if (!MOVED) fitRoute(); }, 50); }
 function show(v) {
   if (v === 'chart' && DESK.matches) v = 'plan';
-  ['plan', 'chart', 'weather', 'navlog', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  ['plan', 'chart', 'weather', 'navlog', 'learn', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  if (v === 'learn') renderLearn();
   if (v === 'chart' || v === 'plan') placeMap();
   document.querySelectorAll('[data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (v === 'plan') drawProfile();
@@ -687,7 +793,7 @@ if (S.view === 'table') { $('vTable').setAttribute('aria-pressed', 'true'); $('v
 $('log').innerHTML = RELEASES.map(r => `<div class="rel"><div class="relhd"><b>${esc(r.v)}</b><span class="pill ${r.status === 'done' ? '' : 'next'}">${esc(r.checks || 'Planned')}</span></div>${r.date ? `<div class="hint">Released ${esc(r.date)}</div>` : ''}<ul>${r.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${r.notes ? `<p class="hint">${esc(r.notes)}</p>` : ''}</div>`).join('');
 wireInputs();
 const fig = new ResizeObserver(() => drawProfile()); fig.observe($('fig'));
-const startView = (location.hash || '').slice(1); if (['chart', 'weather', 'navlog', 'settings'].includes(startView)) show(startView);
+const startView = (location.hash || '').slice(1); if (['chart', 'weather', 'navlog', 'learn', 'settings'].includes(startView)) show(startView);
 placeMap(); DESK.addEventListener('change', () => { placeMap(); if (!$('v-chart').hidden && DESK.matches) show('plan'); });
 $('wLive').addEventListener('click', () => { S.windMode = 'live'; windErrKey = ''; save(); run(); });
 $('wHand').addEventListener('click', () => { S.windMode = 'manual'; save(); run(); });
