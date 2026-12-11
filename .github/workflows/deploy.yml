@@ -1,0 +1,43 @@
+name: Test, build and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/15 * * * *'   # refresh METARs and TAFs (GitHub may delay scheduled runs)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Acceptance tests
+        run: node test/run.js
+      - name: Build site
+        run: python3 build.py
+      - name: Fetch weather (METAR, TAF)
+        run: python3 scripts/fetch_weather.py dist/weather https://mehulpatel21.github.io/navlog-builder
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

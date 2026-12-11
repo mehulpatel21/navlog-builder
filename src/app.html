@@ -1,0 +1,383 @@
+<title>Navlog Builder</title>
+<meta name="claude:search" content="A phone-first VFR navigation log builder for airports in the lower 48 states, Alaska and Puerto Rico. Pick two airports, set altitude, winds and aircraft, and it computes every leg: true course, wind correction, headings, magnetic variation, groundspeed, times and fuel, with a flight profile drawing. Includes aircraft settings, a compass deviation card and a release log. Similar to a flight planner or E6B navlog worksheet.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a pilot's planning tool, calm and exact
+   IDEA the paper navlog and sectional chart: navy ink, magenta course line, chart-paper ground
+   PICTURE the flight profile: climb, hold, cruise and descent drawn to scale with every checkpoint
+   COLOUR chart paper ground, navy ink, sectional magenta for the course, airspace blue support
+   TYPE Space Grotesk headings, Inter text, JetBrains Mono for every number
+   LAYOUT laptop: inputs left, profile and summary right; phone: profile, inputs, sticky summary, bottom tabs */
+:root{color-scheme:light dark;--bg:light-dark(#F7F5EE,#0D1524);--card:light-dark(#FFFFFF,#142039);--ink:light-dark(#14233C,#E8ECF3);--soft:light-dark(#4A5670,#A9B4C8);--line:light-dark(#DDD8C8,#2A3654);--field:light-dark(#C9C3B0,#3A4866);--mag:light-dark(#A3216F,#E58BC0);--magbg:light-dark(#FBF3F8,#2A1830);--blue:light-dark(#1B5AA6,#8DB6EC);--navy:#14233C;--good:light-dark(#2E6B3A,#8FD19B);--goodbg:light-dark(#E7F1E4,#13301C);--bad:light-dark(#9B1C1C,#F2A3A3);--badbg:light-dark(#FBEAEA,#3A1616);--tint:light-dark(#F4F6FA,#1A2742)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.mono,.num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--navy);color:#F7F5EE;position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:21}
+.bar{display:flex;align-items:center;gap:12px 24px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px 'Space Grotesk',sans-serif}
+.ver{font:600 12px Inter,sans-serif;padding:3px 9px;border-radius:999px;background:#2A3E62;color:#DCE4F2}
+nav.tabs{display:flex;gap:6px;margin-left:auto}
+nav.tabs button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #3A4E70;background:transparent;color:#F7F5EE;cursor:pointer}
+nav.tabs button[aria-current=page]{background:#F7F5EE;color:#14233C;border-color:#F7F5EE}
+nav.bottom{display:none}
+main{padding-block:20px 120px}
+.view[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:20px;margin-bottom:12px}
+.stack{display:flex;flex-direction:column;gap:14px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--soft)}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--field);border-radius:10px;height:46px;padding:0 12px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--mag) 55%,transparent);outline-offset:1px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.apt{position:relative}
+.apt input{font-weight:600;border-color:var(--ink)}
+.picked{font-size:13px;color:var(--soft);margin-top:2px;min-height:18px}
+.sugg{position:absolute;left:0;right:0;top:100%;z-index:15;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(20,35,60,.18);margin-top:4px;overflow:hidden}
+.sugg button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;font:15px Inter,sans-serif;color:var(--ink);cursor:pointer;min-height:44px}
+.sugg button:hover,.sugg button:focus{background:var(--tint)}
+.sugg b{font-family:'JetBrains Mono',monospace}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--mag)}
+.hint{font-size:13px;color:var(--soft);margin:0}
+.fig{position:relative;height:250px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px 'JetBrains Mono',monospace;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px}
+.kpi{background:var(--tint);border-radius:12px;padding:10px 12px}
+.kpi small{display:block;font-size:12px;color:var(--soft)}
+.kpi b{font:600 20px 'JetBrains Mono',monospace;white-space:nowrap}
+.msg{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.4}
+.msg.bad{background:var(--badbg);color:var(--bad)}.msg.good{background:var(--goodbg);color:var(--good)}
+.btn{font:700 16px Inter,sans-serif;min-height:52px;padding:0 22px;border-radius:12px;border:0;background:var(--mag);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.seg{display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:12px;background:var(--tint)}
+.seg button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 16px;border:0;border-radius:9px;background:transparent;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.legs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.leg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.leg.dep{background:var(--tint)}
+.leg .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.leg .eyebrow{font-size:12px;font-weight:700;color:var(--mag)}
+.leg .nm{font:700 17px 'Space Grotesk',sans-serif;border:0;background:transparent;padding:0;height:auto;width:100%;color:var(--ink)}
+.leg .ch{text-align:right;flex:none}
+.leg .ch small{display:block;font-size:11px;color:var(--soft)}
+.leg .ch b{font:700 26px 'JetBrains Mono',monospace}
+.cells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cell{background:var(--tint);border-radius:8px;padding:5px 8px}
+.cell small{display:block;font-size:11px;color:var(--soft)}
+.cell b{font:600 15px 'JetBrains Mono',monospace;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table.nl{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;min-width:1080px}
+table.nl th{background:var(--navy);color:#F7F5EE;font-weight:600;padding:10px 8px;text-align:center;white-space:nowrap}
+table.nl th:first-child,table.nl td:first-child{text-align:left;padding-left:12px}
+table.nl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+table.nl td:first-child{font-family:Inter,sans-serif;white-space:normal;min-width:170px}
+table.nl tr.dep td{background:var(--tint)}
+table.nl tfoot td{font-weight:700;background:var(--tint)}
+table.nl td.big{font-weight:700;color:var(--mag)}
+.dev{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.dev label{font-size:12px;font-weight:600;color:var(--soft);text-align:center;display:flex;flex-direction:column;gap:3px}
+.dev input{text-align:center;padding:0 4px;font-family:'JetBrains Mono',monospace}
+.rel{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.rel:first-child{border-top:0;padding-top:0}
+.relhd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rel ul{margin:0;padding-left:18px;font-size:15px}
+.rel .hint{margin:0}
+@media(min-width:900px){.fig{height:320px}}
+.log th,.log td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.log th{font-size:13px;color:var(--soft)}
+.log ul{margin:0;padding-left:18px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--goodbg);color:var(--good);white-space:nowrap}
+.pill.next{background:var(--tint);color:var(--soft)}
+.summary{display:none}
+@media(max-width:899px){
+.grid2{grid-template-columns:minmax(0,1fr)}
+nav.tabs{display:none}
+nav.bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px Inter,sans-serif;color:var(--soft);background:none;border:0;min-height:54px;justify-content:center;cursor:pointer}
+nav.bottom button[aria-current=page]{color:var(--mag);font-weight:700}
+.summary{display:flex;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:19;background:var(--navy);color:#F7F5EE;justify-content:space-between;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px));font:600 14px 'JetBrains Mono',monospace}
+.summary span{white-space:nowrap}
+main{padding-bottom:150px}
+.legs{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.dev{grid-template-columns:repeat(4,minmax(0,1fr))}.fig{height:210px}}
+</style>
+
+<header class="top"><div class="wrap bar">
+<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.1</span></div>
+<nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="navlog">Navlog</button><button data-v="settings">Aircraft settings</button></nav>
+</div></header>
+
+<main class="wrap">
+<section class="view" id="v-plan">
+<div class="grid2">
+<div class="stack">
+<div class="card stack">
+<h2 style="margin:0">Route</h2>
+<div class="apt"><label class="f" for="from">From<input id="from" autocomplete="off" spellcheck="false" placeholder="ICAO or FAA ID, e.g. KCDW"></label><div class="picked" id="from-p"></div><div class="sugg" id="from-s" hidden></div></div>
+<div class="apt"><label class="f" for="to">To<input id="to" autocomplete="off" spellcheck="false" placeholder="e.g. KAVP, PANC, TJSJ"></label><div class="picked" id="to-p"></div><div class="sugg" id="to-s" hidden></div></div>
+<div class="row3">
+<label class="f" for="date">Date<input id="date" type="date"></label>
+<label class="f" for="time">Departs (local)<input id="time" type="time"></label>
+<label class="f" for="alt">Cruise ft<input id="alt" type="number" inputmode="numeric" step="500" min="2000" max="12500"></label>
+</div>
+<label class="f" for="spacing">Checkpoint every<select id="spacing"><option value="5">5 NM</option><option value="10">10 NM</option><option value="15">15 NM</option><option value="20">20 NM</option></select></label>
+<label class="check"><input type="checkbox" id="holdOn">Hold a lower altitude first (e.g. under a Class B shelf)</label>
+<div class="row2" id="holdRow"><label class="f" for="holdAlt">At or below (ft)<input id="holdAlt" type="number" inputmode="numeric" step="100"></label><label class="f" for="holdNm">Until (NM from start)<input id="holdNm" type="number" inputmode="decimal" step="0.5"></label></div>
+</div>
+<div class="card stack">
+<h2 style="margin:0">Winds aloft</h2>
+<p class="hint">Enter the forecast wind at your cruise altitude. Live winds per leg arrive in Build 0.2.</p>
+<div class="row3">
+<label class="f" for="wdir">From (°T)<input id="wdir" type="number" inputmode="numeric" min="0" max="360"></label>
+<label class="f" for="wspd">Speed (kt)<input id="wspd" type="number" inputmode="numeric" min="0" max="150"></label>
+<label class="f" for="wtmp">Temp (°C)<input id="wtmp" type="number" inputmode="numeric" min="-50" max="50"></label>
+</div>
+<p class="hint" id="wxnote"></p>
+</div>
+</div>
+<div class="stack">
+<div class="card stack">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px" id="routeTitle">Route</h2><span class="hint" id="routeSub"></span></div>
+<div class="fig" id="fig" role="img" aria-label="Flight profile"></div>
+<div class="kpis" id="kpis"></div>
+</div>
+<div class="stack" id="msgs"></div>
+<button class="btn" id="goNav" type="button">Open the navlog</button>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-navlog" hidden>
+<div class="stack">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<h1 style="font-size:clamp(28px,4vw,40px)" id="nlTitle">Navlog</h1>
+<div class="seg" role="group" aria-label="View"><button id="vCards" aria-pressed="true">Leg cards</button><button id="vTable" aria-pressed="false">Full table</button></div>
+</div>
+<div class="kpis" id="nlKpis"></div>
+<p class="hint">Tap a checkpoint name to rename it. Compass heading includes your deviation card.</p>
+<div id="nlBody"></div>
+<div class="stack" id="nlMsgs"></div>
+</div>
+</section>
+
+<section class="view" id="v-settings" hidden>
+<div class="stack">
+<h1 style="font-size:clamp(28px,4vw,40px)">Aircraft settings</h1>
+<div class="grid2">
+<div class="stack">
+<div class="card stack">
+<h2 style="margin:0">The airplane</h2>
+<div class="row2">
+<label class="f" for="tail">Tail number<input id="tail" placeholder="N12345" autocomplete="off"></label>
+<label class="f" for="model">Model<select id="model"><option>Cessna 172P</option></select></label>
+<label class="f" for="rpm">Cruise RPM<select id="rpm"><option>2500</option><option selected>2400</option><option>2300</option><option>2200</option><option>2100</option></select></label>
+<label class="f" for="pattern">Pattern height (AGL)<input id="pattern" type="number" inputmode="numeric" step="100"></label>
+</div>
+</div>
+<div class="card stack">
+<h2 style="margin:0">Fuel</h2>
+<div class="row2">
+<label class="f" for="fob">Usable fuel on board (gal)<input id="fob" type="number" inputmode="decimal" step="0.5"></label>
+<label class="f" for="taxi">Start, taxi, takeoff (gal)<input id="taxi" type="number" inputmode="decimal" step="0.1"></label>
+<label class="f" for="reserve">Reserve to plan for<select id="reserve"><option value="30">30 min (day)</option><option value="45">45 min (night)</option><option value="60">60 min (school)</option></select></label>
+<label class="f" for="descent">Descent rate (fpm)<input id="descent" type="number" inputmode="numeric" step="50"></label>
+</div>
+<p class="hint">POH: 40 gal usable of 43 total; add 1.1 gal for start, taxi and takeoff.</p>
+</div>
+</div>
+<div class="stack">
+<div class="card stack">
+<h2 style="margin:0">Compass deviation card</h2>
+<p class="hint">Copy the Steer numbers from the card beside your compass. Blank means no deviation.</p>
+<div class="dev" id="dev"></div>
+</div>
+<div class="card stack">
+<h2 style="margin:0">Release log</h2>
+<div class="stack" id="log"></div>
+</div>
+</div>
+</div>
+<p class="hint">Settings are saved in this browser on this device.</p>
+</div>
+</section>
+</main>
+
+<div class="summary" id="sumbar" aria-live="polite"></div>
+<nav class="bottom" aria-label="Sections">
+<button data-v="plan" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z M7 4.5H5v16.5h14V4.5h-2 M8.5 11h7 M8.5 15h5"/></svg>Plan</button>
+<button data-v="navlog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z M4 10h16 M4 14.5h16 M10 5v14"/></svg>Navlog</button>
+<button data-v="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Aircraft</button>
+</nav>
+
+<script>/*WMM*/</script>
+<script>/*ENGINE*/</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const E = window.NavEngine, wmm = E.makeWMM(window.WMM2025);
+const RELEASES = [
+  { v: 'Build 0.1 · Engine', date: 'Dec 11, 2026', status: 'done', items: ['Airport lookup: 16,807 airports in the lower 48, Alaska and Puerto Rico (OurAirports, public domain)', 'True course and distance on the WGS-84 ellipsoid; magnetic variation from NOAA WMM-2025', 'Checkpoints every 5 to 20 NM, renamable', 'Climb from the POH time-fuel-distance table, with an optional altitude hold for Class B shelves', 'Cruise from the POH table at your RPM, corrected for temperature', 'Wind triangle, headings, groundspeed, ETE, ETA and fuel per leg', 'VFR altitude rule, top of descent and reserve checks', 'Leg cards and full table; aircraft settings and compass deviation card'], checks: '54 of 54 passed', notes: 'Distances and courses match WGS-84 reference to 0.01 NM; variation matches NOAA WMM-2025 at 11 points incl. Alaska and Puerto Rico; both worked navlogs (KCDW to KAVP, KCDW to KMSV) reproduced within ±1° heading, ±1 kt, ±0.1 gal. Climb legs differ by up to 8 s from the hand log, which used a rounded 80 KTAS climb; the app derives 77 KTAS from the POH climb speed.' },
+  { v: 'Build 0.2 · Live weather', status: 'next', items: ['METAR, TAF and winds aloft per leg and time, cloud warning, freshness, offline copy'] },
+  { v: 'Build 0.3 · Real chart', status: 'next', items: ['FAA sectional for the route, tap to add checkpoints, landmark snapping'] },
+  { v: 'Build 0.4 · Teach', status: 'next', items: ['How to fill each box with an E6B and plotter, Learn, Practice mode'] },
+  { v: 'Build 0.5 · Export', status: 'next', items: ['PDF on the Century Air form and a blank practice copy'] },
+  { v: 'Build 1.0 · Release', status: 'next', items: ['Install to home screen and full offline use'] }
+];
+const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, view: 'cards' };
+let S = Object.assign({}, DEFAULTS);
+try { const saved = JSON.parse(localStorage.getItem('navlog-0.1') || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
+const save = () => { try { localStorage.setItem('navlog-0.1', JSON.stringify(S)); } catch (e) {} };
+
+let APTS = [], IDX = new Map();
+const aptObj = r => ({ id: r[1] || r[0], ident: r[0], local: r[2], name: r[3], city: r[4], region: r[5], lat: r[6], lon: r[7], elev: r[8] == null ? 0 : r[8] });
+function findApt(q) {
+  q = (q || '').trim().toUpperCase().split(/\s/)[0];
+  return IDX.get(q) || IDX.get('K' + q) || null;
+}
+function suggest(q) {
+  q = q.trim().toUpperCase(); if (q.length < 2) return [];
+  const out = [], seen = new Set(), push = r => { if (!seen.has(r) && out.length < 6) { seen.add(r); out.push(r); } };
+  const ex = findApt(q); if (ex) push(ex.raw);
+  for (const r of APTS) { if (out.length >= 6) break; if ([r[0], r[1], r[2]].some(c => c && c.startsWith(q))) push(r); }
+  if (out.length < 6 && q.length >= 3) for (const r of APTS) { if (out.length >= 6) break; if ((r[3] + ' ' + r[4]).toUpperCase().includes(q)) push(r); }
+  return out;
+}
+function wireApt(key) {
+  const inp = $(key), box = $(key + '-s');
+  inp.value = S[key];
+  inp.addEventListener('input', () => {
+    const list = suggest(inp.value);
+    box.innerHTML = list.map((r, i) => `<button type="button" data-i="${i}"><b>${esc(r[1] || r[0])}</b> ${esc(r[3])} <span style="color:var(--soft)">· ${esc(r[4])}, ${esc(r[5])}</span></button>`).join('');
+    box.hidden = !list.length;
+    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const r = list[+b.dataset.i]; inp.value = r[1] || r[0]; box.hidden = true; S[key] = inp.value; S.names = {}; save(); run(); }));
+    const hit = findApt(inp.value); if (hit) { S[key] = inp.value.trim().toUpperCase(); S.names = {}; save(); run(); }
+  });
+  inp.addEventListener('blur', () => setTimeout(() => { box.hidden = true; }, 200));
+}
+const NUMF = ['alt', 'holdAlt', 'holdNm', 'wdir', 'wspd', 'wtmp', 'pattern', 'fob', 'taxi', 'descent'];
+function wireInputs() {
+  ['date', 'time', 'tail'].concat(NUMF).forEach(k => { const el = $(k); el.value = S[k]; el.addEventListener('input', () => { S[k] = NUMF.includes(k) ? parseFloat(el.value) : el.value; save(); run(); }); });
+  ['spacing', 'rpm', 'reserve'].forEach(k => { const el = $(k); el.value = String(S[k]); el.addEventListener('change', () => { S[k] = +el.value; save(); run(); }); });
+  $('holdOn').checked = S.holdOn; $('holdRow').hidden = !S.holdOn;
+  $('holdOn').addEventListener('change', () => { S.holdOn = $('holdOn').checked; $('holdRow').hidden = !S.holdOn; save(); run(); });
+  const fors = ['N', '030', '060', 'E', '120', '150', 'S', '210', '240', 'W', '300', '330'];
+  $('dev').innerHTML = fors.map((f, i) => `<label for="dv${i}">For ${f}<input id="dv${i}" inputmode="numeric" placeholder="${String(i * 30).padStart(3, '0')}"></label>`).join('');
+  fors.forEach((f, i) => { const el = $('dv' + i); el.value = S.dev[i] || ''; el.addEventListener('input', () => { S.dev[i] = el.value; save(); run(); }); });
+}
+function deviation(mh) {
+  const pts = S.dev.map((v, i) => { const st = parseFloat(v); return isNaN(st) ? 0 : ((st - i * 30 + 540) % 360) - 180; });
+  const i = Math.floor(mh / 30) % 12, f = (mh - i * 30) / 30; return pts[i] + (pts[(i + 1) % 12] - pts[i]) * f;
+}
+const r3 = x => String(Math.round(E.norm360(x)) % 360).padStart(3, '0');
+const sgn = x => { const v = Math.round(x); return v > 0 ? '+' + v : String(v); };
+const mmss = m => { const s = Math.round(m * 60); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const clk = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+let NL = null, DEP = null, DST = null;
+
+function run() {
+  DEP = findApt(S.from); DST = findApt(S.to);
+  $('from-p').textContent = DEP ? `${DEP.name} · ${DEP.city}, ${DEP.region} · elev ${DEP.elev} ft` : 'Not found yet';
+  $('to-p').textContent = DST ? `${DST.name} · ${DST.city}, ${DST.region} · elev ${DST.elev} ft` : 'Not found yet';
+  const msgs = [];
+  if (!DEP || !DST || DEP === DST) { NL = null; render([{ bad: true, t: 'Pick two different airports to build the navlog.' }]); return; }
+  const d = S.date ? new Date(S.date + 'T00:00:00') : new Date(), year = d.getFullYear() + (d - new Date(d.getFullYear(), 0, 1)) / 31557600000;
+  const [hh, mi] = (S.time || '12:00').split(':').map(Number), cr = +S.alt || 4500;
+  const wd = +S.wdir || 0, ws = +S.wspd || 0, wt = isFinite(S.wtmp) ? +S.wtmp : E.isaTemp(cr);
+  NL = E.build({ dep: { id: DEP.id, lat: DEP.lat, lon: DEP.lon, elev: DEP.elev }, dest: { id: DST.id, lat: DST.lat, lon: DST.lon, elev: DST.elev }, cruiseAlt: cr, spacingNm: +S.spacing,
+    hold: S.holdOn && S.holdAlt ? { alt: +S.holdAlt, untilNm: +S.holdNm || 0 } : null, rpm: +S.rpm, fobGal: +S.fob, taxiGal: +S.taxi, reserveMin: +S.reserve, depClockMin: hh * 60 + mi, decimalYear: year,
+    winds: (lat, lon, a) => ({ dir: wd, spd: ws, oat: wt + 1.98 * (cr - a) / 1000 }), wmm, deviation, descentFpm: +S.descent || 500, patternAgl: +S.pattern || 1000 });
+  NL.warnings.forEach(w => msgs.push({ bad: true, t: w }));
+  if (NL.legs.length && NL.altitudeRule.ok) msgs.push({ t: `${cr.toLocaleString()} ft fits the VFR rule for magnetic course ${r3(NL.altitudeRule.mc)}° (${NL.altitudeRule.need}).` });
+  if (NL.legs.length && NL.reserve.ok) msgs.push({ t: `Lands with ${NL.fuelRem.toFixed(1)} gal, above the ${S.reserve}-minute reserve of ${NL.reserve.gal.toFixed(1)} gal.` });
+  render(msgs);
+}
+function kpiHtml() {
+  if (!NL || !NL.legs.length) return '';
+  const v = NL.legs[0].varE;
+  return [['Distance', NL.totalNm.toFixed(1) + ' NM'], ['Time', mmss(NL.eteMin)], ['Fuel used', NL.fuelUsed.toFixed(1) + ' gal'], ['Land with', NL.fuelRem.toFixed(1) + ' gal'], ['True course', r3(NL.tcStart) + '°'], ['Variation', Math.abs(v).toFixed(0) + '°' + (v > 0 ? 'E' : 'W')]]
+    .map(([k, x]) => `<div class="kpi"><small>${k}</small><b>${x}</b></div>`).join('');
+}
+function render(msgs) {
+  const ok = NL && NL.legs.length;
+  $('routeTitle').textContent = ok ? `${DEP.id} → ${DST.id}` : 'Route';
+  $('routeSub').textContent = ok ? `${(+S.alt).toLocaleString()} ft · ${NL.legs.length} legs · TOD ${NL.tod.nmBefore.toFixed(1)} NM out` : '';
+  $('kpis').innerHTML = kpiHtml(); $('nlKpis').innerHTML = kpiHtml();
+  const mh = m => m.map(x => `<div class="msg ${x.bad ? 'bad' : 'good'}">${esc(x.t)}</div>`).join('');
+  $('msgs').innerHTML = mh(msgs); $('nlMsgs').innerHTML = ok ? mh(msgs.filter(x => x.bad)) : '';
+  $('wxnote').textContent = 'Example: the Dec 11 forecast near the route was about 315° at 12–19 kt, −2 to −4 °C. Enter today’s.';
+  $('nlTitle').textContent = ok ? `${DEP.id} → ${DST.id}` : 'Navlog';
+  $('sumbar').innerHTML = ok ? `<span>${NL.totalNm.toFixed(1)} NM</span><span>${mmss(NL.eteMin)}</span><span>${NL.fuelUsed.toFixed(1)} gal</span><span>MC ${r3(NL.altitudeRule.mc)}°</span>` : '<span>Pick two airports</span>';
+  drawProfile(); renderNavlog();
+}
+function drawProfile() {
+  const box = $('fig'); if (!NL || !NL.legs.length) { box.innerHTML = ''; return; }
+  const W = box.clientWidth, H = box.clientHeight, L = 44, R = 16, T = 16, B = 38, total = NL.totalNm;
+  const top = Math.max(+S.alt + 1000, 3000), X = d => L + d / total * (W - L - R), Y = a => T + (1 - a / top) * (H - T - B);
+  const pts = NL.profile.map(p => `${X(p.d).toFixed(1)},${Y(p.alt).toFixed(1)}`).join(' ');
+  const step = top > 8000 ? 2000 : 1000, grid = [];
+  for (let a = 0; a <= top; a += step) grid.push(`<line x1="${L}" x2="${W - R}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(a) + 4}" text-anchor="end">${a ? a / 1000 + 'k' : '0'}</text>`);
+  const cps = NL.legs.slice(0, -1), every = W < 520 ? 2 : 1;
+  const ticks = cps.map((l, i) => { const d = total - l.remNm; return `<line x1="${X(d)}" x2="${X(d)}" y1="${T}" y2="${H - B}" stroke="var(--line)" stroke-dasharray="3 4"/>` + (i % every === every - 1 || every === 1 ? `<text x="${X(d)}" y="${H - B + 16}" text-anchor="middle">${Math.round(d)}</text>` : ''); }).join('');
+  const toc = NL.profile.find(p => p.toc), tod = NL.profile.find(p => p.tod);
+  const lab = (p, t, anchor, below) => p ? `<circle cx="${X(p.d)}" cy="${Y(p.alt)}" r="4.5" fill="var(--card)" stroke="var(--mag)" stroke-width="2.5"/><text x="${X(p.d) + (anchor === 'end' ? -8 : 8)}" y="${Y(p.alt) + (below ? 20 : -9)}" text-anchor="${anchor}" style="fill:var(--ink);font-weight:600">${t}</text>` : '';
+  const narrow = W < 560;
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${grid.join('')}${ticks}
+<polygon points="${X(0)},${Y(0)} ${pts} ${X(total)},${Y(0)}" fill="color-mix(in srgb, var(--mag) 10%, transparent)"/>
+<polyline points="${pts}" fill="none" stroke="var(--mag)" stroke-width="3" stroke-linejoin="round"/>
+${lab(toc, (narrow ? 'TOC ' : 'Top of climb ') + (toc ? toc.d.toFixed(1) : ''), 'start', narrow)}${lab(tod, (narrow ? 'TOD ' : 'Top of descent ') + (tod ? (total - tod.d).toFixed(1) + ' NM out' : ''), 'end', false)}
+<text x="${X(0)}" y="${H - 6}" style="fill:var(--ink);font-weight:600">${esc(DEP.id)}</text><text x="${X(total)}" y="${H - 6}" text-anchor="end" style="fill:var(--ink);font-weight:600">${esc(DST.id)}</text>
+<text x="${(X(0) + X(total)) / 2}" y="${H - 6}" text-anchor="middle">NM from ${esc(DEP.id)}</text></svg>`;
+  $('fig').setAttribute('aria-label', `Flight profile: climb to ${S.alt} ft, top of climb at ${toc ? toc.d.toFixed(1) : '?'} NM, top of descent ${tod ? (total - tod.d).toFixed(1) : '?'} NM before ${DST.id}`);
+}
+const nameOf = l => S.names[l.to] || (l.to.startsWith('CP') ? l.to.replace('CP', 'Checkpoint ') + ' NM' : l.to);
+function renderNavlog() {
+  const body = $('nlBody'); if (!NL || !NL.legs.length) { body.innerHTML = ''; return; }
+  const [hh, mi] = (S.time || '12:00').split(':').map(Number), fob = (+S.fob).toFixed(1);
+  if (S.view === 'table') {
+    const rows = NL.legs.map(l => `<tr><td>${esc(nameOf(l))}</td><td>${esc(l.altLabel)}</td><td>${r3(l.windDir)}/${Math.round(l.windSpd)}</td><td>${sgn(l.oat)}°</td><td>${Math.round(l.tas)}</td><td>${r3(l.tc)}</td><td>${sgn(l.wca)}</td><td>${r3(l.th)}</td><td>${sgn(l.va)}</td><td>${r3(l.mh)}</td><td>${sgn(l.dev)}</td><td class="big">${r3(l.ch)}</td><td>${l.distNm.toFixed(1)}</td><td>${l.remNm.toFixed(1)}</td><td>${Math.round(l.gs)}</td><td>${mmss(l.eteMin)}</td><td>${clk(l.etaClock)}</td><td>${l.legGal.toFixed(1)}</td><td>${l.fuelRem.toFixed(1)}</td></tr>`).join('');
+    body.innerHTML = `<div class="scroll"><table class="nl"><thead><tr><th>Checkpoint</th><th>Alt</th><th>Wind</th><th>Temp</th><th>TAS</th><th>TC</th><th>WCA</th><th>TH</th><th>VA</th><th>MH</th><th>DEV</th><th>CH</th><th>Dist</th><th>Rem</th><th>GS</th><th>ETE</th><th>ETA</th><th>Fuel</th><th>Fuel rem</th></tr></thead><tbody>
+<tr class="dep"><td><b>${esc(DEP.id)}</b> · depart ${clk(hh * 60 + mi)}</td><td>${DEP.elev}</td><td colspan="10" style="text-align:left;font-family:Inter,sans-serif;color:var(--soft)">Start, taxi, takeoff ${(+S.taxi).toFixed(1)} gal</td><td></td><td>${NL.totalNm.toFixed(1)}</td><td></td><td></td><td>${clk(hh * 60 + mi)}</td><td></td><td>${fob}</td></tr>${rows}</tbody>
+<tfoot><tr><td>Totals</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${NL.totalNm.toFixed(1)}</td><td></td><td></td><td>${mmss(NL.eteMin)}</td><td></td><td>${NL.fuelUsed.toFixed(1)}</td><td>${NL.fuelRem.toFixed(1)}</td></tr></tfoot></table></div>`;
+    return;
+  }
+  const cell = (k, v) => `<div class="cell"><small>${k}</small><b>${v}</b></div>`;
+  const dep = `<article class="leg dep"><div class="hd"><div><div class="eyebrow">DEPART ${clk(hh * 60 + mi)}</div><div class="nm">${esc(DEP.id)} · ${esc(DEP.name)}</div></div></div><div class="cells">${cell('Elev', DEP.elev)}${cell('To go', NL.totalNm.toFixed(1))}${cell('Fuel', fob)}${cell('Taxi', '−' + (+S.taxi).toFixed(1))}</div></article>`;
+  body.innerHTML = '<div class="legs">' + dep + NL.legs.map((l, i) => `<article class="leg"><div class="hd"><div style="flex:1"><div class="eyebrow">LEG ${i + 1} · ETA ${clk(l.etaClock)}</div><input class="nm" data-k="${esc(l.to)}" value="${esc(nameOf(l))}" aria-label="Checkpoint name"></div><div class="ch"><small>Compass hdg</small><b>${r3(l.ch)}</b></div></div>
+<div class="cells">${cell('Alt', esc(l.altLabel))}${cell('Wind', r3(l.windDir) + '/' + Math.round(l.windSpd))}${cell('TC', r3(l.tc))}${cell('WCA', sgn(l.wca))}${cell('TH', r3(l.th))}${cell('VA', sgn(l.va))}${cell('MH', r3(l.mh))}${cell('DEV', sgn(l.dev))}${cell('Dist', l.distNm.toFixed(1))}${cell('GS', Math.round(l.gs))}${cell('ETE', mmss(l.eteMin))}${cell('Fuel rem', l.fuelRem.toFixed(1))}</div></article>`).join('') + '</div>';
+  body.querySelectorAll('input.nm').forEach(inp => inp.addEventListener('change', () => { S.names[inp.dataset.k] = inp.value.trim(); save(); }));
+}
+function show(v) {
+  ['plan', 'navlog', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  document.querySelectorAll('[data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (v === 'plan') drawProfile();
+  try { history.replaceState(null, '', '#' + v); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+$('goNav').addEventListener('click', () => show('navlog'));
+$('vCards').addEventListener('click', () => { S.view = 'cards'; $('vCards').setAttribute('aria-pressed', 'true'); $('vTable').setAttribute('aria-pressed', 'false'); save(); renderNavlog(); });
+$('vTable').addEventListener('click', () => { S.view = 'table'; $('vTable').setAttribute('aria-pressed', 'true'); $('vCards').setAttribute('aria-pressed', 'false'); save(); renderNavlog(); });
+if (S.view === 'table') { $('vTable').setAttribute('aria-pressed', 'true'); $('vCards').setAttribute('aria-pressed', 'false'); }
+$('log').innerHTML = RELEASES.map(r => `<div class="rel"><div class="relhd"><b>${esc(r.v)}</b><span class="pill ${r.status === 'done' ? '' : 'next'}">${esc(r.checks || 'Planned')}</span></div>${r.date ? `<div class="hint">Released ${esc(r.date)}</div>` : ''}<ul>${r.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${r.notes ? `<p class="hint">${esc(r.notes)}</p>` : ''}</div>`).join('');
+wireInputs();
+const fig = new ResizeObserver(() => drawProfile()); fig.observe($('fig'));
+const startView = (location.hash || '').slice(1); if (['navlog', 'settings'].includes(startView)) show(startView);
+$('from-p').textContent = 'Loading 16,807 airports…';
+fetch('airports.json').then(r => r.json()).then(rows => {
+  APTS = rows;
+  for (const r of rows) { const o = Object.assign(aptObj(r), { raw: r }); [r[0], r[1], r[2]].forEach(c => { if (c && !IDX.has(c)) IDX.set(c, o); }); }
+  wireApt('from'); wireApt('to'); run();
+}).catch(() => { $('from-p').textContent = 'Could not load the airport list. Reload the page.'; });
+}
+</script>

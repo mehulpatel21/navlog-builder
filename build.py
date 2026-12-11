@@ -1,0 +1,20 @@
+"""Assemble the site into dist/: index.html (engine and magnetic model inlined) plus airports.json.
+Weather files are added to dist/weather by scripts/fetch_weather.py in the deploy workflow."""
+import pathlib, shutil
+
+root = pathlib.Path(__file__).parent
+body = (root / 'src/app.html').read_text()
+body = body.replace('/*WMM*/', (root / 'src/wmm2025.js').read_text())
+body = body.replace('/*ENGINE*/', (root / 'src/engine.js').read_text())
+cut = body.index('<header class="top">')
+head, rest = body[:cut], body[cut:]
+page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+        '<meta name="theme-color" content="#14233C">\n'
+        + head + '</head>\n<body>\n' + rest + '\n</body>\n</html>\n')
+dist = root / 'dist'
+dist.mkdir(exist_ok=True)
+(dist / 'index.html').write_text(page)
+shutil.copy(root / 'data/airports.json', dist / 'airports.json')
+(dist / '.nojekyll').write_text('')
+print('built dist/index.html', len(page), 'bytes')
