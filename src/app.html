@@ -10,9 +10,10 @@
    COLOUR chart paper ground, navy ink, sectional magenta for the course, airspace blue support
    TYPE Space Grotesk headings, Inter text, JetBrains Mono for every number
    LAYOUT laptop: inputs left, profile and summary right; phone: profile, inputs, sticky summary, bottom tabs */
-:root{color-scheme:light dark;--bg:light-dark(#F7F5EE,#0D1524);--card:light-dark(#FFFFFF,#142039);--ink:light-dark(#14233C,#E8ECF3);--soft:light-dark(#4A5670,#A9B4C8);--line:light-dark(#DDD8C8,#2A3654);--field:light-dark(#C9C3B0,#3A4866);--mag:light-dark(#A3216F,#E58BC0);--magbg:light-dark(#FBF3F8,#2A1830);--blue:light-dark(#1B5AA6,#8DB6EC);--navy:#14233C;--good:light-dark(#2E6B3A,#8FD19B);--goodbg:light-dark(#E7F1E4,#13301C);--bad:light-dark(#9B1C1C,#F2A3A3);--badbg:light-dark(#FBEAEA,#3A1616);--tint:light-dark(#F4F6FA,#1A2742)}
+:root{color-scheme:light dark;--bg:light-dark(#F7F5EE,#0D1524);--card:light-dark(#FFFFFF,#142039);--ink:light-dark(#14233C,#E8ECF3);--soft:light-dark(#4A5670,#A9B4C8);--line:light-dark(#DDD8C8,#2A3654);--field:light-dark(#C9C3B0,#3A4866);--mag:light-dark(#A3216F,#E58BC0);--magbg:light-dark(#FBF3F8,#2A1830);--blue:light-dark(#1B5AA6,#8DB6EC);--navy:#14233C;--good:light-dark(#2E6B3A,#8FD19B);--goodbg:light-dark(#E7F1E4,#13301C);--bad:light-dark(#9B1C1C,#F2A3A3);--badbg:light-dark(#FBEAEA,#3A1616);--tint:light-dark(#F4F6FA,#1A2742);--warn:light-dark(#7A4F00,#F2C46B);--warnbg:light-dark(#FFF4DB,#3A2B0E)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
 .mono,.num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
@@ -98,23 +99,36 @@ table.nl td.big{font-weight:700;color:var(--mag)}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--goodbg);color:var(--good);white-space:nowrap}
 .pill.next{background:var(--tint);color:var(--soft)}
 .summary{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.chip.fresh{background:var(--goodbg);color:var(--good)}.chip.aging{background:var(--warnbg);color:var(--warn)}.chip.stale{background:var(--badbg);color:var(--bad)}.chip.info{background:var(--tint);color:var(--soft)}
+.raw{font:13px/1.5 'JetBrains Mono',monospace;background:var(--tint);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;margin:0}
+.cat{font:700 12px Inter,sans-serif;padding:3px 9px;border-radius:6px;background:var(--tint)}
+.cat.VFR{color:var(--good)}.cat.MVFR{color:var(--blue)}.cat.IFR{color:var(--bad)}.cat.LIFR{color:var(--mag)}
+.wxgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.wrow{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:0}
+.wrow b{font:600 16px 'JetBrains Mono',monospace;white-space:nowrap}
+.wrow small{display:block;font-size:12px;color:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media(max-width:899px){
 .grid2{grid-template-columns:minmax(0,1fr)}
 nav.tabs{display:none}
-nav.bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+nav.bottom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
 nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px Inter,sans-serif;color:var(--soft);background:none;border:0;min-height:54px;justify-content:center;cursor:pointer}
 nav.bottom button[aria-current=page]{color:var(--mag);font-weight:700}
 .summary{display:flex;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:19;background:var(--navy);color:#F7F5EE;justify-content:space-between;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px));font:600 14px 'JetBrains Mono',monospace}
 .summary span{white-space:nowrap}
 main{padding-bottom:150px}
 .legs{grid-template-columns:minmax(0,1fr)}
+.wxgrid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:420px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.dev{grid-template-columns:repeat(4,minmax(0,1fr))}.fig{height:210px}}
 </style>
 
 <header class="top"><div class="wrap bar">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.1</span></div>
-<nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="navlog">Navlog</button><button data-v="settings">Aircraft settings</button></nav>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.2</span></div>
+<nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="weather">Weather</button><button data-v="navlog">Navlog</button><button data-v="settings">Aircraft settings</button></nav>
 </div></header>
 
 <main class="wrap">
@@ -135,14 +149,14 @@ main{padding-bottom:150px}
 <div class="row2" id="holdRow"><label class="f" for="holdAlt">At or below (ft)<input id="holdAlt" type="number" inputmode="numeric" step="100"></label><label class="f" for="holdNm">Until (NM from start)<input id="holdNm" type="number" inputmode="decimal" step="0.5"></label></div>
 </div>
 <div class="card stack">
-<h2 style="margin:0">Winds aloft</h2>
-<p class="hint">Enter the forecast wind at your cruise altitude. Live winds per leg arrive in Build 0.2.</p>
-<div class="row3">
+<div class="row"><h2 style="margin:0">Winds aloft</h2><div class="seg" role="group" aria-label="Wind source"><button id="wLive" type="button" aria-pressed="true">Forecast</button><button id="wHand" type="button" aria-pressed="false">By hand</button></div></div>
+<p class="hint" id="wStatus"></p>
+<div class="row3" id="handRow">
 <label class="f" for="wdir">From (°T)<input id="wdir" type="number" inputmode="numeric" min="0" max="360"></label>
 <label class="f" for="wspd">Speed (kt)<input id="wspd" type="number" inputmode="numeric" min="0" max="150"></label>
 <label class="f" for="wtmp">Temp (°C)<input id="wtmp" type="number" inputmode="numeric" min="-50" max="50"></label>
 </div>
-<p class="hint" id="wxnote"></p>
+
 </div>
 </div>
 <div class="stack">
@@ -154,6 +168,18 @@ main{padding-bottom:150px}
 <div class="stack" id="msgs"></div>
 <button class="btn" id="goNav" type="button">Open the navlog</button>
 </div>
+</div>
+</section>
+
+<section class="view" id="v-weather" hidden>
+<div class="stack">
+<div class="row"><h1 style="font-size:clamp(28px,4vw,40px)" id="wxTitle">Weather</h1><button class="btn ghost" id="wxRefresh" type="button">Refresh</button></div>
+<div id="wxAmend"></div>
+<div class="card stack" id="wxFresh"></div>
+<div id="wxAlert"></div>
+<div class="wxgrid"><div class="card stack" id="wxDep"></div><div class="card stack" id="wxDst"></div></div>
+<div class="card stack" id="wxWinds"></div>
+<p class="hint">Planning aid only. Get an official weather briefing before you fly.</p>
 </div>
 </section>
 
@@ -215,29 +241,87 @@ main{padding-bottom:150px}
 <div class="summary" id="sumbar" aria-live="polite"></div>
 <nav class="bottom" aria-label="Sections">
 <button data-v="plan" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z M7 4.5H5v16.5h14V4.5h-2 M8.5 11h7 M8.5 15h5"/></svg>Plan</button>
+<button data-v="weather"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/></svg>Weather</button>
 <button data-v="navlog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z M4 10h16 M4 14.5h16 M10 5v14"/></svg>Navlog</button>
 <button data-v="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Aircraft</button>
 </nav>
 
 <script>/*WMM*/</script>
 <script>/*ENGINE*/</script>
+<script>/*WEATHER*/</script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const E = window.NavEngine, wmm = E.makeWMM(window.WMM2025);
+const E = window.NavEngine, WX = window.NavWeather, wmm = E.makeWMM(window.WMM2025);
 const RELEASES = [
   { v: 'Build 0.1 · Engine', date: 'Dec 11, 2026', status: 'done', items: ['Airport lookup: 16,807 airports in the lower 48, Alaska and Puerto Rico (OurAirports, public domain)', 'True course and distance on the WGS-84 ellipsoid; magnetic variation from NOAA WMM-2025', 'Checkpoints every 5 to 20 NM, renamable', 'Climb from the POH time-fuel-distance table, with an optional altitude hold for Class B shelves', 'Cruise from the POH table at your RPM, corrected for temperature', 'Wind triangle, headings, groundspeed, ETE, ETA and fuel per leg', 'VFR altitude rule, top of descent and reserve checks', 'Leg cards and full table; aircraft settings and compass deviation card'], checks: '54 of 54 passed', notes: 'Distances and courses match WGS-84 reference to 0.01 NM; variation matches NOAA WMM-2025 at 11 points incl. Alaska and Puerto Rico; both worked navlogs (KCDW to KAVP, KCDW to KMSV) reproduced within ±1° heading, ±1 kt, ±0.1 gal. Climb legs differ by up to 8 s from the hand log, which used a rounded 80 KTAS climb; the app derives 77 KTAS from the POH climb speed.' },
-  { v: 'Build 0.2 · Live weather', status: 'next', items: ['METAR, TAF and winds aloft per leg and time, cloud warning, freshness, offline copy'] },
+  { v: 'Build 0.2 · Live weather', date: 'Dec 11, 2026', status: 'done', items: ['Hosted on GitHub Pages with its own web address', 'METARs and TAFs for the lower 48, Alaska and Puerto Rico, refreshed every 15 minutes', 'Nearest TAF used and named when an airport has none', 'Plain-English decoding and the TAF period for your departure and arrival times', 'Winds aloft per leg and time from NOAA GFS/HRRR (Open-Meteo), with hand entry as a fallback', 'Cloud clearance check with a suggested altitude', 'Freshness on every item, refresh, offline copy, and an in-app notice when a TAF on your route is amended'], checks: '78 of 78 passed', notes: '24 new weather checks: real METAR and TAF decoding, TAF period selection incl. TEMPO, cloud clearance and suggested altitudes east and west, freshness, nearest station, and the live-wind navlog matching the worked KCDW to KAVP log within ±1° and ±0.4 kt. Plus the 54 engine checks. Amendment notices show inside the app; phone push notifications need a later build.' },
   { v: 'Build 0.3 · Real chart', status: 'next', items: ['FAA sectional for the route, tap to add checkpoints, landmark snapping'] },
   { v: 'Build 0.4 · Teach', status: 'next', items: ['How to fill each box with an E6B and plotter, Learn, Practice mode'] },
   { v: 'Build 0.5 · Export', status: 'next', items: ['PDF on the Century Air form and a blank practice copy'] },
   { v: 'Build 1.0 · Release', status: 'next', items: ['Install to home screen and full offline use'] }
 ];
-const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, view: 'cards' };
+const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, view: 'cards', windMode: 'live', alerts: true, tafSeen: {} };
 let S = Object.assign({}, DEFAULTS);
 try { const saved = JSON.parse(localStorage.getItem('navlog-0.1') || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
 const save = () => { try { localStorage.setItem('navlog-0.1', JSON.stringify(S)); } catch (e) {} };
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let FEED = null, TZ = null, WIND = null, windBusy = false, windErr = '', windErrKey = '', tzBusy = false;
+const routeKey = () => [S.from, S.to, S.date, S.time].join('|');
+function depUtc(off) { const [y, mo, d] = (S.date || '2026-12-11').split('-').map(Number), [hh, mi] = (S.time || '12:00').split(':').map(Number); return Date.UTC(y, mo - 1, d, hh, mi) - off * 1000; }
+async function loadFeeds(force) {
+  try {
+    const opt = force ? { cache: 'no-store' } : {};
+    const [m, t] = await Promise.all(['metars', 'tafs'].map(n => fetch('weather/' + n + '.json', opt).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })));
+    FEED = { metars: m, tafs: t, checked: Date.now(), offline: false };
+  } catch (e) {
+    const c = lsGet('nb-wx-route');
+    FEED = c ? { metars: { generated: c.generated, rows: c.metars }, tafs: { generated: c.generated, rows: c.tafs }, checked: c.checked, offline: true } : null;
+  }
+}
+async function loadTz() {
+  if (!DEP || tzBusy || (TZ && TZ.id === DEP.id)) return;
+  tzBusy = true;
+  try { const j = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${DEP.lat}&longitude=${DEP.lon}&timezone=auto&forecast_days=1&current=temperature_2m`).then(r => r.json()); TZ = { id: DEP.id, off: j.utc_offset_seconds || 0, abbr: j.timezone_abbreviation || '' }; lsSet('nb-tz', TZ); }
+  catch (e) { const c = lsGet('nb-tz'); TZ = c && c.id === DEP.id ? c : { id: DEP.id, off: -new Date().getTimezoneOffset() * 60, abbr: 'local' }; }
+  tzBusy = false;
+}
+async function loadWinds(force) {
+  if (!DEP || !DST || windBusy) return;
+  const key = routeKey();
+  if (!force && WIND && WIND.key === key) return;
+  if (!force && windErrKey === key) return;
+  windBusy = true; windErr = ''; setWindStatus();
+  try {
+    await loadTz();
+    const t0 = depUtc(TZ.off), inv = E.inverse(DEP.lat, DEP.lon, DST.lat, DST.lon), n = Math.min(12, Math.max(2, Math.ceil(inv.nm / 25))), pts = [];
+    for (let i = 0; i <= n; i++) pts.push(E.direct(DEP.lat, DEP.lon, inv.az1, inv.nm * i / n));
+    const iso = ms => new Date(ms).toISOString().slice(0, 13) + ':00';
+    const r = await fetch(WX.openMeteoUrl(pts, iso(t0 - 3600e3), iso(t0 + (inv.nm / 70 + 2) * 3600e3)), force ? { cache: 'no-store' } : {});
+    const j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.reason || 'HTTP ' + r.status);
+    WIND = { key, sampler: WX.makeSampler(j), fetched: Date.now(), t0 };
+    lsSet('nb-wind', { key, resp: j, fetched: WIND.fetched, t0 });
+    windErrKey = '';
+  } catch (e) {
+    const c = lsGet('nb-wind');
+    if (c && c.key === key) WIND = { key, sampler: WX.makeSampler(c.resp), fetched: c.fetched, t0: c.t0, offline: true };
+    else { WIND = null; windErr = /range|allowed/i.test(e.message || '') ? 'that date is outside the forecast range' : (e.message || 'no connection'); windErrKey = key; }
+  }
+  windBusy = false; run();
+}
+function liveWinds() { return S.windMode !== 'manual' && WIND && WIND.key === routeKey(); }
+function setWindStatus() {
+  const el = $('wStatus'); if (!el) return;
+  const hand = S.windMode === 'manual';
+  $('wLive').setAttribute('aria-pressed', String(!hand)); $('wHand').setAttribute('aria-pressed', String(hand));
+  if (hand) { el.textContent = 'Using the wind you enter, at cruise altitude, for every leg.'; $('handRow').hidden = false; return; }
+  if (liveWinds()) { el.textContent = `Winds for each leg's place, altitude and time from NOAA GFS/HRRR via Open-Meteo, checked ${WX.ageText((Date.now() - WIND.fetched) / 60000)}${WIND.offline ? ' (saved copy, offline)' : ''}.`; $('handRow').hidden = true; return; }
+  $('handRow').hidden = false;
+  el.textContent = windBusy ? 'Loading forecast winds… using the wind below until they arrive.' : `Couldn't get forecast winds (${windErr || 'pick two airports'}). Using the wind you enter below.`;
+}
 
 let APTS = [], IDX = new Map();
 const aptObj = r => ({ id: r[1] || r[0], ident: r[0], local: r[2], name: r[3], city: r[4], region: r[5], lat: r[6], lon: r[7], elev: r[8] == null ? 0 : r[8] });
@@ -283,7 +367,25 @@ const r3 = x => String(Math.round(E.norm360(x)) % 360).padStart(3, '0');
 const sgn = x => { const v = Math.round(x); return v > 0 ? '+' + v : String(v); };
 const mmss = m => { const s = Math.round(m * 60); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const clk = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
-let NL = null, DEP = null, DST = null;
+let NL = null, DEP = null, DST = null, RWX = null;
+const ids = a => [a.id, a.ident, a.local].filter(Boolean);
+function routeWx() {
+  if (!FEED || !NL || !NL.legs.length) return null;
+  const off = TZ && TZ.id === DEP.id ? TZ.off : -new Date().getTimezoneOffset() * 60, t0 = depUtc(off), t1 = t0 + NL.eteMin * 60000;
+  const side = (apt, when) => {
+    const m = WX.findStation(FEED.metars.rows, ids(apt), apt.lat, apt.lon, 4, 5, 30), t = WX.findStation(FEED.tafs.rows, ids(apt), apt.lat, apt.lon, 3, 4, 30);
+    const at = t ? WX.tafAt(t.row[6] || [], when) : null;
+    return { apt, m, t, at, when };
+  };
+  const d = side(DEP, t0), a = side(DST, t1), ceil = [];
+  [d, a].forEach(x => {
+    if (!x.at) return; const elev = x.t.row[5] || 0, lbl = x.t.row[0];
+    const c = WX.ceilingOf(x.at.main); if (c != null) ceil.push({ msl: c + elev, where: lbl });
+    x.at.temporary.forEach(p => { const c2 = WX.ceilingOf(p); if (c2 != null) ceil.push({ msl: c2 + elev, where: lbl + ' (temporary)' }); });
+  });
+  const cloud = WX.cloudCheck(+S.alt, ceil, NL.altitudeRule.mc, Math.min(DEP.elev, DST.elev), Math.max(DEP.elev, DST.elev));
+  return { dep: d, dst: a, cloud, t0, t1, abbr: TZ && TZ.id === DEP.id ? TZ.abbr : '' };
+}
 
 function run() {
   DEP = findApt(S.from); DST = findApt(S.to);
@@ -296,8 +398,11 @@ function run() {
   const wd = +S.wdir || 0, ws = +S.wspd || 0, wt = isFinite(S.wtmp) ? +S.wtmp : E.isaTemp(cr);
   NL = E.build({ dep: { id: DEP.id, lat: DEP.lat, lon: DEP.lon, elev: DEP.elev }, dest: { id: DST.id, lat: DST.lat, lon: DST.lon, elev: DST.elev }, cruiseAlt: cr, spacingNm: +S.spacing,
     hold: S.holdOn && S.holdAlt ? { alt: +S.holdAlt, untilNm: +S.holdNm || 0 } : null, rpm: +S.rpm, fobGal: +S.fob, taxiGal: +S.taxi, reserveMin: +S.reserve, depClockMin: hh * 60 + mi, decimalYear: year,
-    winds: (lat, lon, a) => ({ dir: wd, spd: ws, oat: wt + 1.98 * (cr - a) / 1000 }), wmm, deviation, descentFpm: +S.descent || 500, patternAgl: +S.pattern || 1000 });
+    winds: liveWinds() ? (lat, lon, a, clock) => WIND.sampler(lat, lon, a, WIND.t0 + (clock - (hh * 60 + mi)) * 60000) : (lat, lon, a) => ({ dir: wd, spd: ws, oat: wt + 1.98 * (cr - a) / 1000 }), wmm, deviation, descentFpm: +S.descent || 500, patternAgl: +S.pattern || 1000 });
   NL.warnings.forEach(w => msgs.push({ bad: true, t: w }));
+  if (S.windMode !== 'manual' && !liveWinds()) loadWinds();
+  RWX = routeWx();
+  if (RWX && RWX.cloud && !RWX.cloud.ok) msgs.unshift({ bad: true, cloud: true, t: `${cr.toLocaleString()} ft is too close to the clouds: ${RWX.cloud.where} ceiling about ${RWX.cloud.limitMsl.toLocaleString()} ft MSL, and VFR needs 500 ft below. ` + (RWX.cloud.suggest ? `Try ${RWX.cloud.suggest.toLocaleString()} ft. ` : '') + RWX.cloud.note });
   if (NL.legs.length && NL.altitudeRule.ok) msgs.push({ t: `${cr.toLocaleString()} ft fits the VFR rule for magnetic course ${r3(NL.altitudeRule.mc)}° (${NL.altitudeRule.need}).` });
   if (NL.legs.length && NL.reserve.ok) msgs.push({ t: `Lands with ${NL.fuelRem.toFixed(1)} gal, above the ${S.reserve}-minute reserve of ${NL.reserve.gal.toFixed(1)} gal.` });
   render(msgs);
@@ -313,12 +418,12 @@ function render(msgs) {
   $('routeTitle').textContent = ok ? `${DEP.id} → ${DST.id}` : 'Route';
   $('routeSub').textContent = ok ? `${(+S.alt).toLocaleString()} ft · ${NL.legs.length} legs · TOD ${NL.tod.nmBefore.toFixed(1)} NM out` : '';
   $('kpis').innerHTML = kpiHtml(); $('nlKpis').innerHTML = kpiHtml();
-  const mh = m => m.map(x => `<div class="msg ${x.bad ? 'bad' : 'good'}">${esc(x.t)}</div>`).join('');
-  $('msgs').innerHTML = mh(msgs); $('nlMsgs').innerHTML = ok ? mh(msgs.filter(x => x.bad)) : '';
-  $('wxnote').textContent = 'Example: the Dec 11 forecast near the route was about 315° at 12–19 kt, −2 to −4 °C. Enter today’s.';
+  const mh = m => m.map(x => `<div class="msg ${x.bad ? 'bad' : 'good'}"><div style="flex:1">${esc(x.t)}${x.cloud && RWX.cloud.suggest ? `<div style="margin-top:10px"><button class="btn" type="button" data-alt="${RWX.cloud.suggest}">Rebuild at ${RWX.cloud.suggest.toLocaleString()} ft</button></div>` : ''}</div></div>`).join('');
+  $('msgs').innerHTML = mh(msgs); $('nlMsgs').innerHTML = ok ? mh(msgs.filter(x => x.bad)) : ''; $('wxAlert').innerHTML = ok ? mh(msgs.filter(x => x.cloud)) : '';
+  document.querySelectorAll('[data-alt]').forEach(b => b.addEventListener('click', () => { S.alt = +b.dataset.alt; $('alt').value = S.alt; save(); run(); }));
   $('nlTitle').textContent = ok ? `${DEP.id} → ${DST.id}` : 'Navlog';
   $('sumbar').innerHTML = ok ? `<span>${NL.totalNm.toFixed(1)} NM</span><span>${mmss(NL.eteMin)}</span><span>${NL.fuelUsed.toFixed(1)} gal</span><span>MC ${r3(NL.altitudeRule.mc)}°</span>` : '<span>Pick two airports</span>';
-  drawProfile(); renderNavlog();
+  drawProfile(); renderNavlog(); setWindStatus(); renderWeather();
 }
 function drawProfile() {
   const box = $('fig'); if (!NL || !NL.legs.length) { box.innerHTML = ''; return; }
@@ -340,6 +445,58 @@ ${lab(toc, (narrow ? 'TOC ' : 'Top of climb ') + (toc ? toc.d.toFixed(1) : ''), 
 <text x="${(X(0) + X(total)) / 2}" y="${H - 6}" text-anchor="middle">NM from ${esc(DEP.id)}</text></svg>`;
   $('fig').setAttribute('aria-label', `Flight profile: climb to ${S.alt} ft, top of climb at ${toc ? toc.d.toFixed(1) : '?'} NM, top of descent ${tod ? (total - tod.d).toFixed(1) : '?'} NM before ${DST.id}`);
 }
+const cap = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
+const zclock = ms => { const d = new Date(ms); return String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0') + 'Z'; };
+const lclock = ms => { const off = TZ ? TZ.off : -new Date().getTimezoneOffset() * 60, d = new Date(ms + off * 1000); return d.getUTCHours() + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+const chip = (f, label) => `<span class="chip ${f.cls}"><i></i>${esc(label)}</span>`;
+const FRESHWORD = { fresh: 'Fresh', aging: 'Aging, still valid', stale: 'Stale, refresh' };
+function stationCard(title, side, whenText) {
+  const a = side.apt, now = Date.now();
+  let h = `<div class="row"><h2 style="margin:0">${title} · ${esc(a.id)}</h2>${side.m && side.m.row[3] ? `<span class="cat ${esc(side.m.row[3])}">${esc(side.m.row[3])}</span>` : ''}</div>`;
+  if (side.m) {
+    const r = side.m.row, f = WX.freshness('metar', Date.parse(r[2]), now), d = WX.decodeMetar(r[1]);
+    h += `<div class="row"><b style="font-size:14px">METAR ${esc(r[0])}</b>${chip(f, 'Observed ' + lclock(Date.parse(r[2])) + ' · ' + WX.ageText(f.min))}</div>`;
+    if (!side.m.exact) h += `<p class="hint">No METAR at ${esc(a.id)}; nearest is ${esc(r[0])}, ${side.m.nm.toFixed(0)} NM away.</p>`;
+    h += `<p class="raw">${esc(r[1])}</p><p style="margin:0">${esc(cap(d.text.join(', ')))}.</p>`;
+  } else h += '<p class="hint">No METAR within 30 NM.</p>';
+  if (side.t) {
+    const r = side.t.row, periods = r[6] || [], end = periods.length ? Math.max.apply(null, periods.map(p => Date.parse(p[1]))) : 0, f = WX.freshness('taf', Date.parse(r[2]), now, end || undefined);
+    h += `<div class="row"><b style="font-size:14px">TAF ${esc(r[0])}</b>${chip(f, 'Issued ' + lclock(Date.parse(r[2])) + ' (' + zclock(Date.parse(r[2])) + ') · ' + WX.ageText(f.min))}</div>`;
+    if (!side.t.exact) h += `<p class="hint">No TAF at ${esc(a.id)}, so this is ${esc(r[0])}, ${side.t.nm.toFixed(0)} NM away.</p>`;
+    h += `<p class="raw">${esc(r[1])}</p>`;
+    if (side.at && side.at.main) h += `<p style="margin:0"><b>At ${esc(whenText)}:</b> ${esc(cap(WX.periodText(side.at.main)))}.</p>`;
+    else h += `<p class="hint">This TAF does not reach ${esc(whenText)} yet. TAFs cover 24 to 30 hours; check again closer to departure.</p>`;
+    (side.at ? side.at.temporary : []).forEach(p => { h += `<p style="margin:0;color:var(--warn)"><b>At times:</b> ${esc(cap(WX.periodText(p)))}.</p>`; });
+  } else h += '<p class="hint">No TAF within 30 NM.</p>';
+  return h;
+}
+function renderWeather() {
+  const now = Date.now();
+  $('wxTitle').textContent = NL && NL.legs.length ? `Weather · ${DEP.id} → ${DST.id}` : 'Weather';
+  if (!FEED) { $('wxFresh').innerHTML = '<p class="hint" style="margin:0">Loading METARs and TAFs…</p>'; $('wxDep').innerHTML = $('wxDst').innerHTML = $('wxWinds').innerHTML = ''; return; }
+  const ff = WX.freshness('feed', Date.parse(FEED.metars.generated), now), live = liveWinds();
+  const saved = lsGet('nb-wx-route');
+  $('wxFresh').innerHTML = `<div class="row"><div><b style="font-size:17px">Weather feed updated ${esc(WX.ageText(ff.min))}</b><div class="hint">METARs and TAFs from aviationweather.gov, refreshed about every 15 minutes${FEED.offline ? '. Offline: showing the copy saved for this route' : ''}.</div></div>${chip(ff, FRESHWORD[ff.cls])}</div>
+<div class="hint">${live ? `Forecast winds checked ${esc(WX.ageText((now - WIND.fetched) / 60000))}${WIND.offline ? ' (saved copy)' : ''}.` : S.windMode === 'manual' ? 'Winds entered by hand.' : 'Forecast winds unavailable; using hand entry.'}</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip fresh"><i></i>Fresh</span><span class="chip aging"><i></i>Aging, still valid</span><span class="chip stale"><i></i>Stale, refresh</span></div>
+${saved ? '<div class="hint" style="color:var(--good)">Saved on this device for offline use in flight.</div>' : ''}
+<label class="check"><input type="checkbox" id="wxAlerts" ${S.alerts ? 'checked' : ''}>Tell me here when a TAF on my route is amended</label>`;
+  if (!RWX) { $('wxDep').innerHTML = $('wxDst').innerHTML = $('wxWinds').innerHTML = ''; return; }
+  const ab = RWX.abbr ? ' ' + RWX.abbr : '';
+  $('wxDep').innerHTML = stationCard('Departure', RWX.dep, 'departure, ' + lclock(RWX.t0) + ab);
+  $('wxDst').innerHTML = stationCard('Destination', RWX.dst, 'arrival, ' + lclock(RWX.t1) + ab);
+  $('wxWinds').innerHTML = `<div class="row"><h2 style="margin:0">Winds aloft by leg</h2>${live ? chip(WX.freshness('winds', WIND.fetched, now), 'Checked ' + WX.ageText((now - WIND.fetched) / 60000)) : `<span class="chip info"><i></i>${S.windMode === 'manual' ? 'Entered by hand' : 'Using hand entry'}</span>`}</div>
+<div>${NL.legs.map((l, i) => { const to = E.norm360(l.windDir + 180); return `<div class="wrow"><svg width="30" height="30" viewBox="0 0 32 32" role="img" aria-label="Wind blowing toward ${Math.round(to)} degrees" style="transform:rotate(${to.toFixed(0)}deg)"><path d="M16 4 L16 28 M16 4 L10 11 M16 4 L22 11" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><small>Leg ${i + 1} · ${esc(l.altLabel)} ft · ETA ${clk(l.etaClock)}</small>${esc(nameOf(l))}</div><b>${r3(l.windDir)}° / ${Math.round(l.windSpd)} kt <span style="color:var(--soft)">${sgn(l.oat)}°C</span></b></div>`; }).join('')}</div>
+<p class="hint">${live ? 'NOAA GFS and HRRR model winds via Open-Meteo, read at each leg’s altitude, position and time. The FAA text winds aloft table is retired. Arrows show where the wind blows to.' : 'Switch winds to Forecast on the Plan page to use model winds for each leg.'}</p>`;
+  if (!FEED.offline) lsSet('nb-wx-route', { generated: FEED.metars.generated, checked: FEED.checked, metars: [RWX.dep.m, RWX.dst.m].filter(Boolean).map(x => x.row), tafs: [RWX.dep.t, RWX.dst.t].filter(Boolean).map(x => x.row) });
+  const notes = [];
+  if (S.alerts) [RWX.dep.t, RWX.dst.t].filter(Boolean).forEach(x => {
+    const id = x.row[0], iss = x.row[2];
+    if (!S.tafSeen[id]) { S.tafSeen[id] = iss; save(); }
+    else if (S.tafSeen[id] !== iss && !notes.some(n => n.id === id)) notes.push({ id, iss });
+  });
+  $('wxAmend').innerHTML = notes.map(n => `<div class="msg bad" style="background:var(--warnbg);color:var(--warn)"><div style="flex:1"><b>${esc(n.id)} has a new TAF</b>, issued ${esc(lclock(Date.parse(n.iss)))}${esc(ab)}. Review the forecast below.</div><button class="btn ghost" type="button" data-seen="${esc(n.id)}" data-iss="${esc(n.iss)}" style="min-height:44px">Got it</button></div>`).join('');
+}
 const nameOf = l => S.names[l.to] || (l.to.startsWith('CP') ? l.to.replace('CP', 'Checkpoint ') + ' NM' : l.to);
 function renderNavlog() {
   const body = $('nlBody'); if (!NL || !NL.legs.length) { body.innerHTML = ''; return; }
@@ -358,7 +515,7 @@ function renderNavlog() {
   body.querySelectorAll('input.nm').forEach(inp => inp.addEventListener('change', () => { S.names[inp.dataset.k] = inp.value.trim(); save(); }));
 }
 function show(v) {
-  ['plan', 'navlog', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  ['plan', 'weather', 'navlog', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
   document.querySelectorAll('[data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (v === 'plan') drawProfile();
   try { history.replaceState(null, '', '#' + v); } catch (e) {}
@@ -372,12 +529,20 @@ if (S.view === 'table') { $('vTable').setAttribute('aria-pressed', 'true'); $('v
 $('log').innerHTML = RELEASES.map(r => `<div class="rel"><div class="relhd"><b>${esc(r.v)}</b><span class="pill ${r.status === 'done' ? '' : 'next'}">${esc(r.checks || 'Planned')}</span></div>${r.date ? `<div class="hint">Released ${esc(r.date)}</div>` : ''}<ul>${r.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${r.notes ? `<p class="hint">${esc(r.notes)}</p>` : ''}</div>`).join('');
 wireInputs();
 const fig = new ResizeObserver(() => drawProfile()); fig.observe($('fig'));
-const startView = (location.hash || '').slice(1); if (['navlog', 'settings'].includes(startView)) show(startView);
+const startView = (location.hash || '').slice(1); if (['weather', 'navlog', 'settings'].includes(startView)) show(startView);
+$('wLive').addEventListener('click', () => { S.windMode = 'live'; windErrKey = ''; save(); run(); });
+$('wHand').addEventListener('click', () => { S.windMode = 'manual'; save(); run(); });
+$('wxRefresh').addEventListener('click', async () => { const b = $('wxRefresh'); b.disabled = true; b.textContent = 'Refreshing…'; await loadFeeds(true); windErrKey = ''; await loadWinds(true); run(); b.disabled = false; b.textContent = 'Refresh'; });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'wxAlerts') { S.alerts = e.target.checked; save(); run(); } });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-seen]'); if (b) { S.tafSeen[b.dataset.seen] = b.dataset.iss; save(); run(); } });
+setInterval(() => { if (NL) { setWindStatus(); renderWeather(); } }, 60000);
+try { if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 $('from-p').textContent = 'Loading 16,807 airports…';
 fetch('airports.json').then(r => r.json()).then(rows => {
   APTS = rows;
   for (const r of rows) { const o = Object.assign(aptObj(r), { raw: r }); [r[0], r[1], r[2]].forEach(c => { if (c && !IDX.has(c)) IDX.set(c, o); }); }
   wireApt('from'); wireApt('to'); run();
+  loadFeeds().then(run); loadTz().then(run);
 }).catch(() => { $('from-p').textContent = 'Could not load the airport list. Reload the page.'; });
 }
 </script>

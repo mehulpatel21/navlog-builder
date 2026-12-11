@@ -6,6 +6,7 @@ root = pathlib.Path(__file__).parent
 body = (root / 'src/app.html').read_text()
 body = body.replace('/*WMM*/', (root / 'src/wmm2025.js').read_text())
 body = body.replace('/*ENGINE*/', (root / 'src/engine.js').read_text())
+body = body.replace('/*WEATHER*/', (root / 'src/weather.js').read_text())
 cut = body.index('<header class="top">')
 head, rest = body[:cut], body[cut:]
 page = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
@@ -16,5 +17,6 @@ dist = root / 'dist'
 dist.mkdir(exist_ok=True)
 (dist / 'index.html').write_text(page)
 shutil.copy(root / 'data/airports.json', dist / 'airports.json')
+shutil.copy(root / 'src/sw.js', dist / 'sw.js')
 (dist / '.nojekyll').write_text('')
 print('built dist/index.html', len(page), 'bytes')
