@@ -24,7 +24,7 @@ jobs:
       - name: Acceptance tests
         run: node test/run.js && node test/weather.test.js && node test/chart.test.js && node test/teach.test.js && node test/export.test.js
       - name: Build site
-        run: python3 build.py
+        run: python3 build.py && node test/release.test.js
       - name: Fetch weather (METAR, TAF)
         run: python3 scripts/fetch_weather.py dist/weather https://mehulpatel21.github.io/navlog-builder
       - uses: actions/configure-pages@v5

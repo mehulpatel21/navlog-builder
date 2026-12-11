@@ -100,6 +100,27 @@
     if (!worst) return null;
     worst.maxGround = maxG; return worst;
   }
-  var api = { hav: hav, nearest: nearest, snap: snap, landmark: landmark, vorFix: vorFix, corridor: corridor, elevationUrls: elevationUrls, terrainProfile: terrainProfile, terrainCheck: terrainCheck, altAt: altAt, shortName: shortName };
+  /* Chart tiles covering the route and bufferNm either side, for saving the chart for offline use */
+  var SEC_URL = 'https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Sectional/MapServer/tile/', TAC_URL = 'https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Terminal/MapServer/tile/';
+  function inPR(lat, lon) { return lat > 17.4 && lat < 18.9 && lon > -68.2 && lon < -64.2; }
+  function tileXY(lat, lon, z) { var n = Math.pow(2, z), r = lat * D2R; return { x: Math.floor((lon + 180) / 360 * n), y: Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n) }; }
+  function routeTiles(route, bufferNm, maxTiles) {
+    var seen = {}, out = [], step = Math.max(1, Math.min(bufferNm, 2)), n = Math.max(1, Math.ceil(route.total / step));
+    for (var i = 0; i <= n; i++) {
+      var p = route.at(route.total * i / n), pr = inPR(p.lat, p.lon);
+      var zs = pr ? [10, 11, 12] : [8, 9, 10, 11, 12];
+      zs.forEach(function (z) {
+        var buf = z >= 12 ? Math.min(3, bufferNm) : bufferNm, dLat = buf / 60, dLon = buf / (60 * Math.max(0.05, Math.cos(p.lat * D2R)));
+        var a = tileXY(p.lat + dLat, p.lon - dLon, z), b = tileXY(p.lat - dLat, p.lon + dLon, z);
+        for (var x = a.x; x <= b.x; x++) for (var y = a.y; y <= b.y; y++) {
+          var u = (pr ? TAC_URL : SEC_URL) + z + '/' + y + '/' + x;
+          if (!seen[u]) { seen[u] = 1; out.push({ z: z, x: x, y: y, url: u }); }
+        }
+      });
+    }
+    out.sort(function (a, b) { return a.z - b.z; });
+    return maxTiles && out.length > maxTiles ? out.slice(0, maxTiles) : out;
+  }
+  var api = { tileXY: tileXY, routeTiles: routeTiles, inPR: inPR, hav: hav, nearest: nearest, snap: snap, landmark: landmark, vorFix: vorFix, corridor: corridor, elevationUrls: elevationUrls, terrainProfile: terrainProfile, terrainCheck: terrainCheck, altAt: altAt, shortName: shortName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NavChart = api;
 })(this);

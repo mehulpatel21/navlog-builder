@@ -21,7 +21,7 @@ Planning aid only. It does not replace an official weather briefing.
 | Navlog PDF (layout, filling, form check) | `src/export.js`, using pdf-lib 1.17.1 (MIT) in `vendor/` |
 | VORs and NDBs (OurAirports, public domain) | `data/navaids.json`, built by `scripts/make_navaids.py` |
 | Map library: Leaflet 1.9.4 (BSD-2-Clause) | `vendor/` |
-| Acceptance tests | `test/run.js`, `test/weather.test.js`, `test/chart.test.js`, `test/teach.test.js`, `test/export.test.js` (references from `scripts/make_chart_ref.py`) |
+| Acceptance tests | `test/run.js`, `test/weather.test.js`, `test/chart.test.js`, `test/teach.test.js`, `test/export.test.js`, `test/release.test.js` (references from `scripts/make_chart_ref.py`) |
 | METAR and TAF refresh, every 15 minutes | `scripts/fetch_weather.py`, `.github/workflows/deploy.yml` |
 
 Every push and every scheduled run executes the acceptance tests before deploying; a failing test blocks the deploy.
@@ -30,6 +30,7 @@ Every push and every scheduled run executes the acceptance tests before deployin
 
 | Build | Date | What shipped | Checks |
 | --- | --- | --- | --- |
+| 1.0 Release | 2026-12-11 | Install to home screen (manifest, icons), full offline use (app, airports, VORs, PDF tool, route weather, winds, terrain), save the sectional along a route, offline badge and status card, folded release log | 166 of 166 passed |
 | 0.5 Export | 2026-12-11 | Navlog PDF in the Century Air layout (all boxes, VOR, notes, totals, multi-page); fill the pilot's own copy of the form locally; blank practice copy; share sheet on phone | 152 of 152 passed |
 | 0.4 Teach | 2026-12-11 | Tap any navlog number for hand-method steps (metal E6B, plotter, sectional, POH, compass card) with your numbers and pictures of the E6B; Learn lessons; graded Practice problems | 137 of 137 passed |
 | 0.3 Real chart | 2026-12-11 | Live FAA sectional with route, checkpoints and turn points (Puerto Rico on the FAA terminal area chart); tap to add a checkpoint or a fly-over turn; snapping to airports and VORs; landmark names for automatic checkpoints; VOR radial cross-check per checkpoint; terrain along the course with clearance warning; Chart tab on phone | 120 of 120 passed |

@@ -1,6 +1,13 @@
 <title>Navlog Builder</title>
 <meta name="claude:search" content="A phone-first VFR navigation log builder that also teaches the E6B and plotter method, for airports in the lower 48 states, Alaska and Puerto Rico. Pick two airports, set altitude, winds and aircraft, and it computes every leg: true course, wind correction, headings, magnetic variation, groundspeed, times and fuel, with a flight profile drawing. Shows the route on the real FAA sectional, where you tap to add checkpoints or turn points, with terrain along the course. Includes aircraft settings, a compass deviation card and a release log. Similar to a flight planner or E6B navlog worksheet.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Navlog">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -91,6 +98,10 @@ table.nl td.big{font-weight:700;color:var(--mag)}
 .rel:first-child{border-top:0;padding-top:0}
 .relhd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .rel ul{margin:0;padding-left:18px;font-size:15px}
+details.rel summary{cursor:pointer;list-style:none;min-height:44px}
+details.rel summary::-webkit-details-marker{display:none}
+details.rel summary b::before{content:'▸ ';color:var(--soft)}details.rel[open] summary b::before{content:'▾ '}
+details.rel[open]{display:flex;flex-direction:column;gap:6px}
 .rel .hint{margin:0}
 @media(min-width:900px){.fig{height:320px}}
 button.cell{border:0;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
@@ -175,7 +186,7 @@ main{padding-bottom:150px}
 </style>
 
 <header class="top"><div class="wrap bar">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.5</span></div>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 1.0</span><span class="ver" id="offChip" style="background:#7A4F00;color:#FFF4DB" hidden>Offline</span></div>
 <nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="weather">Weather</button><button data-v="navlog">Navlog</button><button data-v="learn">Learn</button><button data-v="settings">Aircraft settings</button></nav>
 </div></header>
 
@@ -226,7 +237,7 @@ main{padding-bottom:150px}
 <div class="row"><h2 style="margin:0" id="mapTitle">Sectional</h2><span class="hint" id="mapHint">Tap the chart to add a checkpoint</span></div>
 <div class="mapbox"><div id="map" role="application" aria-label="FAA sectional chart with your route. Tap to add a checkpoint."></div><div class="sheet" id="sheet" hidden></div></div>
 <div class="plist" id="pins"></div>
-<p class="hint" id="mapNote">FAA VFR sectional, current edition, from the FAA's chart service (Puerto Rico shows the FAA terminal area chart). Tap near an airport or VOR to snap to it. Planning aid only: fly with a current chart.</p>
+<p class="hint" id="mapNote">FAA VFR sectional, current edition, from the FAA's chart service (Puerto Rico shows the FAA terminal area chart). Tap near an airport or VOR to snap to it. Planning aid only: fly with a current chart. <button type="button" class="vor" id="saveTiles2">Save this chart for offline</button></p>
 </div>
 
 <section class="view" id="v-weather" hidden>
@@ -297,6 +308,13 @@ main{padding-bottom:150px}
 <p class="hint">Copy the Steer numbers from the card beside your compass. Blank means no deviation.</p>
 <div class="dev" id="dev"></div>
 </div>
+<div class="card stack" id="offCard">
+<h2 style="margin:0">Offline and install</h2>
+<div id="installBox"></div>
+<div class="plist" id="offList"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="saveTiles">Save chart for this route</button></div>
+<p class="hint" id="tileNote">Saves the sectional 10 NM either side of your route (zoomed in 3 NM either side) so the chart works with no signal. Do it on Wi-Fi before you fly.</p>
+</div>
 <div class="card stack">
 <h2 style="margin:0">Release log</h2>
 <div class="stack" id="log"></div>
@@ -337,7 +355,7 @@ const RELEASES = [
   { v: 'Build 0.3 · Real chart', date: 'Dec 11, 2026', status: 'done', items: ['The live FAA VFR sectional with your route, checkpoints and turn points drawn on it (Puerto Rico uses the FAA terminal area chart, which is the FAA chart that covers it)', 'Tap the chart to add a checkpoint: within 2 NM of course it is placed on the course line and noted as left or right of it', 'Farther away, fly over it: the route bends there and every leg, heading and altitude-rule check follows the new path', 'Taps snap to the nearest airport or VOR; automatic checkpoints are named after a nearby airport or VOR when one is within 3 NM', 'VOR cross-check for every checkpoint: nearest VOR, frequency, radial and distance', 'Terrain along the course and 2 NM either side, drawn under the flight profile, with a warning under 1,000 ft clearance and terrain used in altitude suggestions', 'Chart tab on the phone; the chart sits on the Plan page on a computer'], checks: '120 of 120 passed', notes: '42 new checks on three routes (KCDW to KAVP, PANC to PAFA, TJSJ to TJPS) against WGS-84 reference values: tapped and turn-route checkpoints land within 0.0001 NM of their computed positions (target 0.5 NM), off-course distances within 0.001 NM, plus snapping, VOR radials and terrain clearance. The 78 earlier checks still pass, and a route with no turn points gives exactly the Build 0.2 navlog. Terrain is a 90 m elevation model and leaves out towers and other obstacles. The VOR list comes from OurAirports and may include VORs since decommissioned, so confirm on the sectional.' },
   { v: 'Build 0.4 · Teach', date: 'Dec 11, 2026', status: 'done', items: ['Tap any number on the navlog (cards or table) to see how to work it out by hand with your own numbers', 'Steps for the metal E6B wind side and calculator side, the plotter, the sectional, the POH and the compass card, plus a quick mental check', 'Pictures of the E6B wind face with your grommet and wind dot, and of the calculator scales for time and fuel', 'Learn: five short lessons (course and distance, wind triangle, true to compass heading, time-speed-distance-fuel, picking an altitude)', 'Practice: endless numbered problems, graded to ±2°, ±2 kt, ±0:30 and ±0.2 gal, with a running score and a Show me how button', 'Learn tab on phone and computer'], checks: '137 of 137 passed', notes: '17 new checks: every one of 18 boxes on every leg has steps whose answer matches the navlog; the true-magnetic-compass chain holds on every leg; the E6B wind-dot method matches the wind-triangle formula in 96 cases to 1e-14 kt; both paper navlogs are reproduced by the hand method (WCA within 1° on all 13 legs, GS within 1 kt on cruise legs); the mental drift check stays within 3°; 500 practice problems are solvable and grading handles tolerances, blanks, mm:ss and headings across north.' },
   { v: 'Build 0.5 · Export', date: 'Dec 11, 2026', status: 'done', items: ['Navlog PDF in the Century Air form’s layout: every box filled, checkpoints with VOR ident and frequency, departure and destination, log time, totals and four lines of notes (altitude rule, weather, terrain and top of descent, fuel)', 'Use my Century Air form: pick your copy of the form once and navlogs print right on it; it stays on your device and is never uploaded', 'Blank practice copy of the form', 'Long routes continue onto more pages, 10 legs each', 'On a phone the PDF opens in the share sheet (save, print, AirDrop, email); on a computer it downloads'], checks: '152 of 152 passed', notes: '15 new checks: every box on the form matches the navlog, taxi fuel goes on the first leg, page breaks every 10 legs with the checkpoint carried over and totals on the last page, symbols the PDF fonts cannot print are swapped, the PDF is the form’s exact page size, a form is recognised by its field names and other PDFs are refused, and filling your form removes its empty fill-in boxes. Checked by eye on the real Century Air form: the numbers sit in their boxes. Your form file is not in the public app, because it belongs to Century Air.' },
-  { v: 'Build 1.0 · Release', status: 'next', items: ['Install to home screen and full offline use'] }
+  { v: 'Build 1.0 · Release', date: 'Dec 11, 2026', status: 'done', items: ['Install to your home screen: app icon, opens full screen like an app (Android install button; iPhone and iPad via Share, Add to Home Screen)', 'Works with no signal: the app, 16,807 airports, VORs, the PDF tool, your route’s weather, winds and terrain are kept on the phone', 'Save chart for this route: stores the sectional along your course for the cockpit, with progress; tiles you have viewed are kept too', 'Offline badge in the header, and an Offline and install card showing what is saved', 'Release log: newest build open, earlier builds folded'], checks: '166 of 166 passed', notes: '14 new checks: manifest and icon sizes, the built page links them and shows Build 1.0, the service worker compiles and every file it saves exists, chart tiles survive app updates, and a saved chart covers every mile of KCDW to KAVP, PANC to PAFA and TJSJ to TJPS at every zoom (Puerto Rico from the terminal area chart). Tested end to end in a phone browser: saved the KCDW to KAVP chart (147 tiles), went offline, reloaded, and the plan, navlog and chart all worked.' }
 ];
 const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, pins: {}, view: 'cards', windMode: 'live', alerts: true, tafSeen: {} };
 let S = Object.assign({}, DEFAULTS);
@@ -840,6 +858,7 @@ function show(v) {
   if (v === 'chart' && DESK.matches) v = 'plan';
   ['plan', 'chart', 'weather', 'navlog', 'learn', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
   if (v === 'learn') renderLearn();
+  if (v === 'settings') renderOffline();
   if (v === 'navlog') loadPdfLib().catch(() => {});
   if (v === 'chart' || v === 'plan') placeMap();
   document.querySelectorAll('[data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -852,10 +871,13 @@ $('goNav').addEventListener('click', () => show('navlog'));
 $('vCards').addEventListener('click', () => { S.view = 'cards'; $('vCards').setAttribute('aria-pressed', 'true'); $('vTable').setAttribute('aria-pressed', 'false'); save(); renderNavlog(); });
 $('vTable').addEventListener('click', () => { S.view = 'table'; $('vTable').setAttribute('aria-pressed', 'true'); $('vCards').setAttribute('aria-pressed', 'false'); save(); renderNavlog(); });
 if (S.view === 'table') { $('vTable').setAttribute('aria-pressed', 'true'); $('vCards').setAttribute('aria-pressed', 'false'); }
-$('log').innerHTML = RELEASES.map(r => `<div class="rel"><div class="relhd"><b>${esc(r.v)}</b><span class="pill ${r.status === 'done' ? '' : 'next'}">${esc(r.checks || 'Planned')}</span></div>${r.date ? `<div class="hint">Released ${esc(r.date)}</div>` : ''}<ul>${r.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${r.notes ? `<p class="hint">${esc(r.notes)}</p>` : ''}</div>`).join('');
+const relHtml = r => `<div class="relhd"><b>${esc(r.v)}</b><span class="pill ${r.status === 'done' ? '' : 'next'}">${esc(r.checks || 'Planned')}</span></div>${r.date ? `<div class="hint">Released ${esc(r.date)}</div>` : ''}<ul>${r.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${r.notes ? `<p class="hint">${esc(r.notes)}</p>` : ''}`;
+const RDONE = RELEASES.filter(r => r.status === 'done').reverse(), RNEXT = RELEASES.filter(r => r.status !== 'done');
+$('log').innerHTML = RDONE.map((r, n) => n === 0 ? `<div class="rel">${relHtml(r)}</div>` : `<details class="rel"><summary class="relhd"><b>${esc(r.v)}</b><span class="pill">${esc(r.checks)}</span></summary>${relHtml(r).replace(/^<div class="relhd">.*?<\/div>/, '')}</details>`).join('') + RNEXT.map(r => `<div class="rel">${relHtml(r)}</div>`).join('');
 wireInputs();
 const fig = new ResizeObserver(() => drawProfile()); fig.observe($('fig'));
 const startView = (location.hash || '').slice(1); if (['chart', 'weather', 'navlog', 'learn', 'settings'].includes(startView)) show(startView);
+window.addEventListener('hashchange', () => { const h = (location.hash || '').slice(1); if (['plan', 'chart', 'weather', 'navlog', 'learn', 'settings'].includes(h) && $('v-' + h).hidden) show(h); });
 placeMap(); DESK.addEventListener('change', () => { placeMap(); if (!$('v-chart').hidden && DESK.matches) show('plan'); });
 $('wLive').addEventListener('click', () => { S.windMode = 'live'; windErrKey = ''; save(); run(); });
 $('wHand').addEventListener('click', () => { S.windMode = 'manual'; save(); run(); });
@@ -863,7 +885,47 @@ $('wxRefresh').addEventListener('click', async () => { const b = $('wxRefresh');
 document.addEventListener('change', e => { if (e.target && e.target.id === 'wxAlerts') { S.alerts = e.target.checked; save(); run(); } });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-seen]'); if (b) { S.tafSeen[b.dataset.seen] = b.dataset.iss; save(); run(); } });
 setInterval(() => { if (NL) { setWindStatus(); renderWeather(); } }, 60000);
-try { if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+try { if ('serviceWorker' in navigator && (/github\.io$/.test(location.hostname) || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+/* ---------- Offline and install ---------- */
+var DEFER = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); DEFER = e; renderOffline(); });
+window.addEventListener('appinstalled', () => { DEFER = null; renderOffline(); });
+function standalone() { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; }
+function setOnline() { $('offChip').hidden = navigator.onLine; }
+window.addEventListener('online', () => { setOnline(); loadFeeds().then(run); }); window.addEventListener('offline', setOnline); setOnline();
+async function cacheCount(name) { try { if (!('caches' in window)) return null; const c = await caches.open(name); return (await c.keys()).length; } catch (e) { return null; } }
+async function hasCached(name, url) { try { const c = await caches.open(name); return !!(await c.match(url, { ignoreSearch: true })); } catch (e) { return false; } }
+async function renderOffline() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  $('installBox').innerHTML = standalone() ? '<div class="msg good">Installed. It opens from your home screen like an app.</div>'
+    : DEFER ? '<button class="btn" type="button" id="doInstall">Install Navlog Builder</button>'
+    : ios ? '<p style="margin:0">On iPhone or iPad: open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>'
+    : '<p style="margin:0">On Android: open the browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>. On a computer, use the install icon in Chrome or Edge’s address bar.</p>';
+  const ib = $('doInstall'); if (ib) ib.addEventListener('click', async () => { DEFER.prompt(); try { await DEFER.userChoice; } catch (e) {} DEFER = null; renderOffline(); });
+  const sw = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
+  const apt = await hasCached('navlog-1.0', 'airports.json'), tiles = await cacheCount('navlog-tiles'), wx = lsGet('nb-wx-route'), wind = lsGet('nb-wind'), terr = lsGet('nb-terr');
+  const item = (ok, t, sub) => `<div class="prow"><span style="font-size:18px;color:var(${ok ? '--good' : '--soft'})">${ok ? '✓' : '○'}</span><div>${esc(t)}<small>${esc(sub)}</small></div><span></span></div>`;
+  $('offList').innerHTML = [
+    item(!!sw, 'App saved on this device', sw ? 'Opens with no signal' : 'Open the app once online to save it'),
+    item(apt, 'Airports, VORs and the PDF tool', apt ? '16,807 airports and 2,705 navaids' : 'Saved after the first full load'),
+    item(!!wx, 'Weather for your route', wx ? 'METAR and TAF saved ' + WX.ageText((Date.now() - (wx.checked || 0)) / 60000) : 'Open the Weather tab while online'),
+    item(!!wind, 'Winds aloft for your route', wind ? 'Saved ' + WX.ageText((Date.now() - wind.fetched) / 60000) : 'Saved when forecast winds load'),
+    item(!!terr, 'Terrain along your route', terr ? 'Saved for ' + terr.key.split('|').slice(0, 2).join(' to ') : 'Saved when the profile shows the ground'),
+    item(tiles > 0, 'Sectional chart tiles', tiles == null ? 'This browser cannot save tiles' : tiles ? tiles.toLocaleString() + ' tiles saved' : 'Tap Save chart for this route')
+  ].join('');
+}
+async function saveTiles() {
+  const note = $('tileNote'), btns = [$('saveTiles'), $('saveTiles2')];
+  if (!NL || !NL.legs.length) { note.textContent = 'Pick two airports first.'; return; }
+  const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.ready.catch(() => null) : null;
+  if (!reg || !reg.active) { note.textContent = 'Offline saving needs the installed site (mehulpatel21.github.io). Open it there once, then try again.'; return; }
+  const list = NC.routeTiles(NL.route, 10, 2500).map(t => t.url), ch = new MessageChannel();
+  btns.forEach(b => { b.disabled = true; }); $('saveTiles').textContent = 'Saving…';
+  ch.port1.onmessage = ev => { const m = ev.data; note.textContent = `Saving chart: ${m.done} of ${m.total} tiles${m.failed ? `, ${m.failed} failed` : ''}…`; if (m.finished) { note.textContent = `Chart saved: ${m.saved} tiles for ${DEP.id} to ${DST.id}${m.failed ? ` (${m.failed} could not be fetched; try again on a better connection)` : ''}.`; btns.forEach(b => { b.disabled = false; }); $('saveTiles').textContent = 'Save chart for this route'; renderOffline(); } };
+  reg.active.postMessage({ type: 'save-tiles', urls: list }, [ch.port2]);
+}
+$('saveTiles').addEventListener('click', saveTiles); $('saveTiles2').addEventListener('click', () => { show('settings'); saveTiles(); });
+renderOffline();
 $('from-p').textContent = 'Loading 16,807 airports…';
 fetch('airports.json').then(r => r.json()).then(rows => {
   APTS = rows;
