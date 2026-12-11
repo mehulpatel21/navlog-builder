@@ -189,17 +189,56 @@
            hold:{alt,untilNm}|null, rpm, ac, fobGal, taxiGal, reserveMin, depClockMin, decimalYear,
            winds: function(lat,lon,altFt,clockMin) -> {dir,spd,oat},
            deviation: function(mh) -> dev (deg, + adds), descentFpm, patternAgl } */
+  /* ---------- Route made of geodesic segments (dep, via..., dest) ---------- */
+  function makeRoute(nodes) {
+    var segs = [], tot = 0;
+    for (var i = 1; i < nodes.length; i++) {
+      var a = nodes[i - 1], b = nodes[i], v = inverse(a.lat, a.lon, b.lat, b.lon);
+      if (v.nm < 1e-6) continue;
+      segs.push({ a: a, b: b, az: v.az1, az2: v.az2, nm: v.nm, d0: tot }); tot += v.nm;
+    }
+    function segAt(d) { for (var k = 0; k < segs.length; k++) if (d <= segs[k].d0 + segs[k].nm + 1e-9) return segs[k]; return segs[segs.length - 1]; }
+    function at(d) { var g = segAt(d), q = direct(g.a.lat, g.a.lon, g.az, Math.max(0, d - g.d0)); return { lat: q.lat, lon: q.lon, seg: g }; }
+    /* Closest point on the route to (lat,lon): along-track d, cross-track NM (+ right of course) */
+    function project(lat, lon) {
+      var best = null;
+      segs.forEach(function (g) {
+        var lo = 0, hi = g.nm, gr = 0.6180339887, f = function (x) { var q = direct(g.a.lat, g.a.lon, g.az, x); return inverse(q.lat, q.lon, lat, lon).nm; };
+        var x1 = hi - gr * (hi - lo), x2 = lo + gr * (hi - lo), f1 = f(x1), f2 = f(x2);
+        for (var it = 0; it < 60 && hi - lo > 1e-5; it++) {
+          if (f1 < f2) { hi = x2; x2 = x1; f2 = f1; x1 = hi - gr * (hi - lo); f1 = f(x1); }
+          else { lo = x1; x1 = x2; f1 = f2; x2 = lo + gr * (hi - lo); f2 = f(x2); }
+        }
+        var x = (lo + hi) / 2, dist = f(x);
+        if (!best || dist < best.abs - 1e-9) {
+          var q = direct(g.a.lat, g.a.lon, g.az, x), crs = x < g.nm - 0.01 ? inverse(q.lat, q.lon, g.b.lat, g.b.lon).az1 : g.az2;
+          var brg = dist > 1e-6 ? inverse(q.lat, q.lon, lat, lon).az1 : crs, rel = norm360(brg - crs);
+          best = { d: g.d0 + x, abs: dist, xtk: rel < 180 ? dist : -dist, lat: q.lat, lon: q.lon };
+        }
+      });
+      return best;
+    }
+    return { segs: segs, total: tot, at: at, project: project };
+  }
+
   function build(p) {
     var ac = p.ac || C172P, wmm = p.wmm, out = { legs: [], warnings: [] };
-    var inv = inverse(p.dep.lat, p.dep.lon, p.dest.lat, p.dest.lon), total = inv.nm;
-    out.totalNm = total; out.tcStart = inv.az1;
+    var nodes = [{ name: p.dep.id, lat: p.dep.lat, lon: p.dep.lon }].concat((p.via || []).map(function (v) { return { name: v.name, lat: v.lat, lon: v.lon, via: true }; }), [{ name: p.dest.id, lat: p.dest.lat, lon: p.dest.lon }]);
+    var R = makeRoute(nodes), total = R.total;
+    out.totalNm = total; out.tcStart = R.segs[0].az; out.route = R;
     var pts = [{ name: p.dep.id, d: 0, lat: p.dep.lat, lon: p.dep.lon }], sp = p.spacingNm || 10, minLast = p.minLastLegNm == null ? 3 : p.minLastLegNm;
     for (var dd = sp; dd < total - minLast + 1e-9; dd += sp) {
-      var q = direct(p.dep.lat, p.dep.lon, inv.az1, dd); pts.push({ name: 'CP' + Math.round(dd), d: dd, lat: q.lat, lon: q.lon });
+      var q = R.at(dd); pts.push({ name: 'CP' + Math.round(dd), d: dd, lat: q.lat, lon: q.lon });
     }
-    (p.extraPoints || []).forEach(function (e) { if (e.d > 0 && e.d < total) { var q2 = direct(p.dep.lat, p.dep.lon, inv.az1, e.d); pts.push({ name: e.name, d: e.d, lat: q2.lat, lon: q2.lon, custom: true }); } });
+    R.segs.slice(1).forEach(function (g) {
+      /* a turn point replaces any auto checkpoint within 2 NM of it */
+      pts = pts.filter(function (c) { return !(Math.abs(c.d - g.d0) < 2 && /^CP\d+$/.test(c.name)); });
+      pts.push({ name: g.a.name, d: g.d0, lat: g.a.lat, lon: g.a.lon, custom: true, turn: true });
+    });
+    (p.extraPoints || []).forEach(function (e) { if (e.d > 0 && e.d < total) { var q2 = R.at(e.d); pts.push({ name: e.name, d: e.d, lat: q2.lat, lon: q2.lon, custom: true, note: e.note }); } });
     pts.sort(function (a, b) { return a.d - b.d; });
     pts.push({ name: p.dest.id, d: total, lat: p.dest.lat, lon: p.dest.lon });
+    out.points = pts;
 
     /* Vertical profile as phases */
     var cr = p.cruiseAlt, phases = [], a0 = p.dep.elev || 0;
@@ -232,7 +271,7 @@
         }
         segEnd = P.t === 'level' ? Math.min(P.until, A1.d) : A1.d;
         if (P.t === 'level' && P.until <= pos + 1e-9) { ph++; continue; }
-        var segMid = (pos + segEnd) / 2, sq = direct(p.dep.lat, p.dep.lon, inv.az1, segMid);
+        var segMid = (pos + segEnd) / 2, sq = R.at(segMid);
         w = p.winds(sq.lat, sq.lon, P.alt, clock + legMin);
         var perf = cruiseAt(ac, P.alt, p.rpm || 2400, w.oat - isaTemp(P.alt));
         if (!perf) { out.warnings.push('No POH cruise data for ' + (p.rpm || 2400) + ' RPM at ' + P.alt + ' ft.'); return out; }
@@ -246,7 +285,7 @@
       clock = startClock + legMin; fuelUsed += legGal;
       var th = tc + show.tri.wca, mh = norm360(th - varE), dev = p.deviation ? p.deviation(mh) : 0;
       out.legs.push({
-        from: A0.name, to: A1.name, custom: !!A1.custom, distNm: li.nm, remNm: total - A1.d, tc: tc, alt: show.alt, altLabel: climbed ? (show.climb ? '↑' : '') + Math.round(show.alt) : String(Math.round(show.alt)),
+        from: A0.name, to: A1.name, custom: !!A1.custom, turn: !!A1.turn, note: A1.note, distNm: li.nm, remNm: total - A1.d, tc: tc, alt: show.alt, altLabel: climbed ? (show.climb ? '↑' : '') + Math.round(show.alt) : String(Math.round(show.alt)),
         climbs: climbed, windDir: show.w.dir, windSpd: show.w.spd, oat: show.w.oat, tas: show.tas, wca: show.tri.wca, th: norm360(th),
         varE: varE, va: -varE, mh: mh, dev: dev, ch: norm360(mh + dev), gs: li.nm / legMin * 60, eteMin: legMin, etaClock: clock,
         legGal: legGal, fuelUsed: fuelUsed, fuelRem: (p.fobGal == null ? ac.usableGal : p.fobGal) - fuelUsed, lat: A1.lat, lon: A1.lon
@@ -255,10 +294,14 @@
     var last = out.legs[out.legs.length - 1];
     out.eteMin = clock - (p.depClockMin || 0); out.fuelUsed = fuelUsed; out.fuelRem = last ? last.fuelRem : null;
     /* Hemispheric rule (above 3,000 ft AGL): MC 0-179 odd thousands +500, 180-359 even +500 */
-    var mc = norm360(inv.az1 - (wmm(p.dep.lat, p.dep.lon, 0, p.decimalYear || 2026.95)));
-    var thou = Math.floor(cr / 1000), plus5 = Math.abs(cr - thou * 1000 - 500) < 1, wantOdd = mc < 180;
-    out.altitudeRule = { mc: mc, ok: plus5 && (thou % 2 === 1) === wantOdd, need: wantOdd ? 'odd thousands + 500' : 'even thousands + 500' };
-    if (!out.altitudeRule.ok) out.warnings.push('Cruise altitude ' + cr + ' ft does not match the VFR rule for magnetic course ' + Math.round(mc) + '° (' + out.altitudeRule.need + ', above 3,000 ft AGL).');
+    var thou = Math.floor(cr / 1000), plus5 = Math.abs(cr - thou * 1000 - 500) < 1;
+    out.altitudeRule = null; out.segRules = [];
+    R.segs.forEach(function (g, k) {
+      var mc = norm360(g.az - wmm(g.a.lat, g.a.lon, 0, p.decimalYear || 2026.95)), wantOdd = mc < 180;
+      var r = { mc: mc, ok: plus5 && (thou % 2 === 1) === wantOdd, need: wantOdd ? 'odd thousands + 500' : 'even thousands + 500', from: g.a.name, to: g.b.name };
+      out.segRules.push(r); if (!out.altitudeRule || (out.altitudeRule.ok && !r.ok)) out.altitudeRule = r;
+      if (!r.ok) out.warnings.push('Cruise altitude ' + cr + ' ft does not match the VFR rule for magnetic course ' + Math.round(mc) + '°' + (R.segs.length > 1 ? ' (' + g.a.name + ' to ' + g.b.name + ')' : '') + ' (' + r.need + ', above 3,000 ft AGL).');
+    });
     /* Top of descent */
     var tpa = (p.dest.elev || 0) + (p.patternAgl || 1000), fpm = p.descentFpm || 500;
     out.tod = { tpa: tpa, nmBefore: last ? Math.max(0, (cr - tpa) / fpm * last.gs / 60) : 0 };
@@ -271,6 +314,6 @@
     return out;
   }
 
-  var api = { inverse: inverse, direct: direct, makeWMM: makeWMM, isaTemp: isaTemp, tasFromCas: tasFromCas, climbAt: climbAt, climbSegment: climbSegment, cruiseAt: cruiseAt, windTriangle: windTriangle, build: build, C172P: C172P, norm360: norm360 };
+  var api = { inverse: inverse, direct: direct, makeWMM: makeWMM, isaTemp: isaTemp, tasFromCas: tasFromCas, climbAt: climbAt, climbSegment: climbSegment, cruiseAt: cruiseAt, windTriangle: windTriangle, build: build, makeRoute: makeRoute, C172P: C172P, norm360: norm360 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NavEngine = api;
 })(this);

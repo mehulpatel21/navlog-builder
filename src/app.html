@@ -1,5 +1,5 @@
 <title>Navlog Builder</title>
-<meta name="claude:search" content="A phone-first VFR navigation log builder for airports in the lower 48 states, Alaska and Puerto Rico. Pick two airports, set altitude, winds and aircraft, and it computes every leg: true course, wind correction, headings, magnetic variation, groundspeed, times and fuel, with a flight profile drawing. Includes aircraft settings, a compass deviation card and a release log. Similar to a flight planner or E6B navlog worksheet.">
+<meta name="claude:search" content="A phone-first VFR navigation log builder for airports in the lower 48 states, Alaska and Puerto Rico. Pick two airports, set altitude, winds and aircraft, and it computes every leg: true course, wind correction, headings, magnetic variation, groundspeed, times and fuel, with a flight profile drawing. Shows the route on the real FAA sectional, where you tap to add checkpoints or turn points, with terrain along the course. Includes aircraft settings, a compass deviation card and a release log. Similar to a flight planner or E6B navlog worksheet.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -76,7 +76,7 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .cell small{display:block;font-size:11px;color:var(--soft)}
 .cell b{font:600 15px 'JetBrains Mono',monospace;white-space:nowrap}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-table.nl{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;min-width:1080px}
+table.nl{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;min-width:1260px}
 table.nl th{background:var(--navy);color:#F7F5EE;font-weight:600;padding:10px 8px;text-align:center;white-space:nowrap}
 table.nl th:first-child,table.nl td:first-child{text-align:left;padding-left:12px}
 table.nl td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center;font-family:'JetBrains Mono',monospace;white-space:nowrap}
@@ -93,6 +93,26 @@ table.nl td.big{font-weight:700;color:var(--mag)}
 .rel ul{margin:0;padding-left:18px;font-size:15px}
 .rel .hint{margin:0}
 @media(min-width:900px){.fig{height:320px}}
+/*LEAFLET_CSS*/
+.mapbox{position:relative;isolation:isolate;z-index:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#E9E4D3}
+#map{height:520px;width:100%;background:#E9E4D3;font:13px Inter,sans-serif}
+.leaflet-container a{color:var(--blue)}
+.cpl{background:rgba(255,255,255,.92);border:1px solid #14233C;border-radius:6px;color:#14233C;font:600 11px 'JetBrains Mono',monospace;padding:1px 5px;box-shadow:none}
+.cpl.mk{border-color:#A3216F;color:#A3216F}
+.cpl::before{display:none}
+.pin{width:22px;height:22px;border-radius:50% 50% 50% 0;background:#A3216F;border:2.5px solid #fff;transform:rotate(-45deg);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin.tmp{background:#14233C}
+.dia{width:18px;height:18px;background:#fff;border:3px solid #A3216F;transform:rotate(45deg);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:1100;background:var(--card);color:var(--ink);border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(20,35,60,.35);display:flex;flex-direction:column;gap:10px;max-width:460px}
+.sheet .btns{display:flex;gap:8px;flex-wrap:wrap}
+.sheet .btn{min-height:46px;padding:0 16px;font-size:15px}
+.plist{display:flex;flex-direction:column}
+.prow{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow small{display:block;font-size:12px;color:var(--soft)}
+.prow button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--field);background:transparent;color:var(--ink);cursor:pointer}
+.vor{font:13px 'JetBrains Mono',monospace;color:var(--blue)}
+.fig .terr{fill:light-dark(#C9A66B,#7A5E36);opacity:.55}
 .log th,.log td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 .log th{font-size:13px;color:var(--soft)}
 .log ul{margin:0;padding-left:18px}
@@ -114,7 +134,7 @@ table.nl td.big{font-weight:700;color:var(--mag)}
 @media(max-width:899px){
 .grid2{grid-template-columns:minmax(0,1fr)}
 nav.tabs{display:none}
-nav.bottom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+nav.bottom{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:4px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
 nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px Inter,sans-serif;color:var(--soft);background:none;border:0;min-height:54px;justify-content:center;cursor:pointer}
 nav.bottom button[aria-current=page]{color:var(--mag);font-weight:700}
 .summary{display:flex;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:19;background:var(--navy);color:#F7F5EE;justify-content:space-between;gap:8px;padding:8px max(16px,env(safe-area-inset-left,0px));font:600 14px 'JetBrains Mono',monospace}
@@ -122,12 +142,13 @@ nav.bottom button[aria-current=page]{color:var(--mag);font-weight:700}
 main{padding-bottom:150px}
 .legs{grid-template-columns:minmax(0,1fr)}
 .wxgrid{grid-template-columns:minmax(0,1fr)}
+#map{height:max(340px,calc(100svh - 330px))}
 }
 @media(max-width:420px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.dev{grid-template-columns:repeat(4,minmax(0,1fr))}.fig{height:210px}}
 </style>
 
 <header class="top"><div class="wrap bar">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.2</span></div>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.3</span></div>
 <nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="weather">Weather</button><button data-v="navlog">Navlog</button><button data-v="settings">Aircraft settings</button></nav>
 </div></header>
 
@@ -160,6 +181,7 @@ main{padding-bottom:150px}
 </div>
 </div>
 <div class="stack">
+<div id="slotDesk"></div>
 <div class="card stack">
 <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:24px" id="routeTitle">Route</h2><span class="hint" id="routeSub"></span></div>
 <div class="fig" id="fig" role="img" aria-label="Flight profile"></div>
@@ -170,6 +192,15 @@ main{padding-bottom:150px}
 </div>
 </div>
 </section>
+
+<section class="view" id="v-chart" hidden><div id="slotPhone"></div></section>
+
+<div class="card stack" id="mapCard">
+<div class="row"><h2 style="margin:0" id="mapTitle">Sectional</h2><span class="hint" id="mapHint">Tap the chart to add a checkpoint</span></div>
+<div class="mapbox"><div id="map" role="application" aria-label="FAA sectional chart with your route. Tap to add a checkpoint."></div><div class="sheet" id="sheet" hidden></div></div>
+<div class="plist" id="pins"></div>
+<p class="hint" id="mapNote">FAA VFR sectional, current edition, from the FAA's chart service (Puerto Rico shows the FAA terminal area chart). Tap near an airport or VOR to snap to it. Planning aid only: fly with a current chart.</p>
+</div>
 
 <section class="view" id="v-weather" hidden>
 <div class="stack">
@@ -241,6 +272,7 @@ main{padding-bottom:150px}
 <div class="summary" id="sumbar" aria-live="polite"></div>
 <nav class="bottom" aria-label="Sections">
 <button data-v="plan" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z M7 4.5H5v16.5h14V4.5h-2 M8.5 11h7 M8.5 15h5"/></svg>Plan</button>
+<button data-v="chart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/></svg>Chart</button>
 <button data-v="weather"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/></svg>Weather</button>
 <button data-v="navlog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z M4 10h16 M4 14.5h16 M10 5v14"/></svg>Navlog</button>
 <button data-v="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Aircraft</button>
@@ -249,27 +281,34 @@ main{padding-bottom:150px}
 <script>/*WMM*/</script>
 <script>/*ENGINE*/</script>
 <script>/*WEATHER*/</script>
+<script>/*CHART*/</script>
+<script>/*LEAFLET*/</script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const E = window.NavEngine, WX = window.NavWeather, wmm = E.makeWMM(window.WMM2025);
+const E = window.NavEngine, WX = window.NavWeather, NC = window.NavChart, wmm = E.makeWMM(window.WMM2025);
 const RELEASES = [
   { v: 'Build 0.1 · Engine', date: 'Dec 11, 2026', status: 'done', items: ['Airport lookup: 16,807 airports in the lower 48, Alaska and Puerto Rico (OurAirports, public domain)', 'True course and distance on the WGS-84 ellipsoid; magnetic variation from NOAA WMM-2025', 'Checkpoints every 5 to 20 NM, renamable', 'Climb from the POH time-fuel-distance table, with an optional altitude hold for Class B shelves', 'Cruise from the POH table at your RPM, corrected for temperature', 'Wind triangle, headings, groundspeed, ETE, ETA and fuel per leg', 'VFR altitude rule, top of descent and reserve checks', 'Leg cards and full table; aircraft settings and compass deviation card'], checks: '54 of 54 passed', notes: 'Distances and courses match WGS-84 reference to 0.01 NM; variation matches NOAA WMM-2025 at 11 points incl. Alaska and Puerto Rico; both worked navlogs (KCDW to KAVP, KCDW to KMSV) reproduced within ±1° heading, ±1 kt, ±0.1 gal. Climb legs differ by up to 8 s from the hand log, which used a rounded 80 KTAS climb; the app derives 77 KTAS from the POH climb speed.' },
   { v: 'Build 0.2 · Live weather', date: 'Dec 11, 2026', status: 'done', items: ['Hosted on GitHub Pages with its own web address', 'METARs and TAFs for the lower 48, Alaska and Puerto Rico, refreshed every 15 minutes', 'Nearest TAF used and named when an airport has none', 'Plain-English decoding and the TAF period for your departure and arrival times', 'Winds aloft per leg and time from NOAA GFS/HRRR (Open-Meteo), with hand entry as a fallback', 'Cloud clearance check with a suggested altitude', 'Freshness on every item, refresh, offline copy, and an in-app notice when a TAF on your route is amended', 'Times over an hour shown as h:mm:ss; altitude suggestions remind you to check terrain, which the app does not know yet'], checks: '78 of 78 passed', notes: '24 new weather checks: real METAR and TAF decoding, TAF period selection incl. TEMPO, cloud clearance and suggested altitudes east and west, freshness, nearest station, and the live-wind navlog matching the worked KCDW to KAVP log within ±1° and ±0.4 kt. Plus the 54 engine checks. Live-checked on KCDW to KAVP, PANC to PAFA and TJSJ to TJPS. Amendment notices show inside the app; phone push notifications need a later build.' },
-  { v: 'Build 0.3 · Real chart', status: 'next', items: ['FAA sectional for the route, tap to add checkpoints, landmark snapping'] },
+  { v: 'Build 0.3 · Real chart', date: 'Dec 11, 2026', status: 'done', items: ['The live FAA VFR sectional with your route, checkpoints and turn points drawn on it (Puerto Rico uses the FAA terminal area chart, which is the FAA chart that covers it)', 'Tap the chart to add a checkpoint: within 2 NM of course it is placed on the course line and noted as left or right of it', 'Farther away, fly over it: the route bends there and every leg, heading and altitude-rule check follows the new path', 'Taps snap to the nearest airport or VOR; automatic checkpoints are named after a nearby airport or VOR when one is within 3 NM', 'VOR cross-check for every checkpoint: nearest VOR, frequency, radial and distance', 'Terrain along the course and 2 NM either side, drawn under the flight profile, with a warning under 1,000 ft clearance and terrain used in altitude suggestions', 'Chart tab on the phone; the chart sits on the Plan page on a computer'], checks: '120 of 120 passed', notes: '42 new checks on three routes (KCDW to KAVP, PANC to PAFA, TJSJ to TJPS) against WGS-84 reference values: tapped and turn-route checkpoints land within 0.0001 NM of their computed positions (target 0.5 NM), off-course distances within 0.001 NM, plus snapping, VOR radials and terrain clearance. The 78 earlier checks still pass, and a route with no turn points gives exactly the Build 0.2 navlog. Terrain is a 90 m elevation model and leaves out towers and other obstacles. The VOR list comes from OurAirports and may include VORs since decommissioned, so confirm on the sectional.' },
   { v: 'Build 0.4 · Teach', status: 'next', items: ['How to fill each box with an E6B and plotter, Learn, Practice mode'] },
   { v: 'Build 0.5 · Export', status: 'next', items: ['PDF on the Century Air form and a blank practice copy'] },
   { v: 'Build 1.0 · Release', status: 'next', items: ['Install to home screen and full offline use'] }
 ];
-const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, view: 'cards', windMode: 'live', alerts: true, tafSeen: {} };
+const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, pins: {}, view: 'cards', windMode: 'live', alerts: true, tafSeen: {} };
 let S = Object.assign({}, DEFAULTS);
 try { const saved = JSON.parse(localStorage.getItem('navlog-0.1') || 'null'); if (saved) S = Object.assign(S, saved); } catch (e) {}
 const save = () => { try { localStorage.setItem('navlog-0.1', JSON.stringify(S)); } catch (e) {} };
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let NAV = [], TERR = null, terrBusy = '', terrErr = '', AUTO = {};
 let FEED = null, TZ = null, WIND = null, windBusy = false, windErr = '', windErrKey = '', tzBusy = false;
-const routeKey = () => [S.from, S.to, S.date, S.time].join('|');
+const pinKey = () => DEP && DST ? DEP.id + '>' + DST.id : '';
+const PINS = () => { const k = pinKey(); if (!S.pins) S.pins = {}; if (!S.pins[k]) S.pins[k] = { via: [], marks: [] }; return S.pins[k]; };
+const geoKey = () => DEP && DST ? [DEP.id, DST.id].concat(PINS().via.map(v => v.lat.toFixed(4) + ',' + v.lon.toFixed(4))).join('|') : '';
+const routeKey = () => [S.from, S.to, S.date, S.time, geoKey()].join('|');
+const routeNodes = () => [{ name: DEP.id, lat: DEP.lat, lon: DEP.lon }].concat(PINS().via.map(v => ({ name: v.name, lat: v.lat, lon: v.lon })), [{ name: DST.id, lat: DST.lat, lon: DST.lon }]);
 function depUtc(off) { const [y, mo, d] = (S.date || '2026-12-11').split('-').map(Number), [hh, mi] = (S.time || '12:00').split(':').map(Number); return Date.UTC(y, mo - 1, d, hh, mi) - off * 1000; }
 async function loadFeeds(force) {
   try {
@@ -296,8 +335,8 @@ async function loadWinds(force) {
   windBusy = true; windErr = ''; setWindStatus();
   try {
     await loadTz();
-    const t0 = depUtc(TZ.off), inv = E.inverse(DEP.lat, DEP.lon, DST.lat, DST.lon), n = Math.min(12, Math.max(2, Math.ceil(inv.nm / 25))), pts = [];
-    for (let i = 0; i <= n; i++) pts.push(E.direct(DEP.lat, DEP.lon, inv.az1, inv.nm * i / n));
+    const t0 = depUtc(TZ.off), RT = E.makeRoute(routeNodes()), inv = { nm: RT.total }, n = Math.min(12, Math.max(2, Math.ceil(inv.nm / 25))), pts = [];
+    for (let i = 0; i <= n; i++) pts.push(RT.at(inv.nm * i / n));
     const iso = ms => new Date(ms).toISOString().slice(0, 13) + ':00';
     const r = await fetch(WX.openMeteoUrl(pts, iso(t0 - 3600e3), iso(t0 + (inv.nm / 70 + 2) * 3600e3)), force ? { cache: 'no-store' } : {});
     const j = await r.json();
@@ -321,6 +360,20 @@ function setWindStatus() {
   if (liveWinds()) { el.textContent = `Winds for each leg's place, altitude and time from NOAA GFS/HRRR via Open-Meteo, checked ${WX.ageText((Date.now() - WIND.fetched) / 60000)}${WIND.offline ? ' (saved copy, offline)' : ''}.`; $('handRow').hidden = true; return; }
   $('handRow').hidden = false;
   el.textContent = windBusy ? 'Loading forecast winds… using the wind below until they arrive.' : `Couldn't get forecast winds (${windErr || 'pick two airports'}). Using the wind you enter below.`;
+}
+
+async function loadTerrain() {
+  if (!DEP || !DST) return;
+  const key = geoKey();
+  if ((TERR && TERR.key === key) || terrBusy === key || terrErr === key) return;
+  const c = lsGet('nb-terr'); if (c && c.key === key) { TERR = c; return; }
+  terrBusy = key;
+  try {
+    const RT = E.makeRoute(routeNodes()), pts = NC.corridor(RT, E.direct, E.inverse, Math.max(0.5, RT.total / 380), 2, 1150), elev = [];
+    for (const u of NC.elevationUrls(pts)) { const j = await fetch(u).then(r => r.json()); if (!j.elevation) throw new Error(j.reason || 'no elevation'); elev.push(...j.elevation); }
+    TERR = { key, prof: NC.terrainProfile(pts, elev) }; lsSet('nb-terr', TERR);
+  } catch (e) { terrErr = key; setTimeout(() => { if (terrErr === key) { terrErr = ''; run(); } }, 60000); }
+  terrBusy = ''; run();
 }
 
 let APTS = [], IDX = new Map();
@@ -383,7 +436,7 @@ function routeWx() {
     const c = WX.ceilingOf(x.at.main); if (c != null) ceil.push({ msl: c + elev, where: lbl });
     x.at.temporary.forEach(p => { const c2 = WX.ceilingOf(p); if (c2 != null) ceil.push({ msl: c2 + elev, where: lbl + ' (temporary)' }); });
   });
-  const cloud = WX.cloudCheck(+S.alt, ceil, NL.altitudeRule.mc, Math.min(DEP.elev, DST.elev), Math.max(DEP.elev, DST.elev));
+  const tk = NL.terrain, cloud = WX.cloudCheck(+S.alt, ceil, NL.altitudeRule.mc, Math.min(DEP.elev, DST.elev), Math.max(DEP.elev, DST.elev, tk ? Math.round(tk.maxGround) : 0));
   return { dep: d, dst: a, cloud, t0, t1, abbr: TZ && TZ.id === DEP.id ? TZ.abbr : '' };
 }
 
@@ -396,13 +449,29 @@ function run() {
   const d = S.date ? new Date(S.date + 'T00:00:00') : new Date(), year = d.getFullYear() + (d - new Date(d.getFullYear(), 0, 1)) / 31557600000;
   const [hh, mi] = (S.time || '12:00').split(':').map(Number), cr = +S.alt || 4500;
   const wd = +S.wdir || 0, ws = +S.wspd || 0, wt = isFinite(S.wtmp) ? +S.wtmp : E.isaTemp(cr);
-  NL = E.build({ dep: { id: DEP.id, lat: DEP.lat, lon: DEP.lon, elev: DEP.elev }, dest: { id: DST.id, lat: DST.lat, lon: DST.lon, elev: DST.elev }, cruiseAlt: cr, spacingNm: +S.spacing,
+  const P = PINS(), RT = E.makeRoute(routeNodes());
+  const marks = P.marks.map(m => { const q = RT.project(m.lat, m.lon); return { d: q.d, name: m.name, note: Math.abs(q.xtk) < 0.05 ? 'on course' : Math.abs(q.xtk).toFixed(1) + ' NM ' + (q.xtk > 0 ? 'R' : 'L') }; });
+  NL = E.build({ via: P.via, extraPoints: marks, dep: { id: DEP.id, lat: DEP.lat, lon: DEP.lon, elev: DEP.elev }, dest: { id: DST.id, lat: DST.lat, lon: DST.lon, elev: DST.elev }, cruiseAlt: cr, spacingNm: +S.spacing,
     hold: S.holdOn && S.holdAlt ? { alt: +S.holdAlt, untilNm: +S.holdNm || 0 } : null, rpm: +S.rpm, fobGal: +S.fob, taxiGal: +S.taxi, reserveMin: +S.reserve, depClockMin: hh * 60 + mi, decimalYear: year,
     winds: liveWinds() ? (lat, lon, a, clock) => WIND.sampler(lat, lon, a, WIND.t0 + (clock - (hh * 60 + mi)) * 60000) : (lat, lon, a) => ({ dir: wd, spd: ws, oat: wt + 1.98 * (cr - a) / 1000 }), wmm, deviation, descentFpm: +S.descent || 500, patternAgl: +S.pattern || 1000 });
   NL.warnings.forEach(w => msgs.push({ bad: true, t: w }));
   if (S.windMode !== 'manual' && !liveWinds()) loadWinds();
+  /* landmarks, VOR cross-checks, terrain */
+  AUTO = {};
+  if (APTS.length) (NL.points || []).forEach(c => { if (!/^CP\d+$/.test(c.name)) return; const lm = NC.landmark(c.lat, c.lon, APTS, NAV, 3, [DEP.id, DST.id, DEP.ident, DST.ident, DEP.local, DST.local]); if (lm) { const q = NL.route.project(lm.lat, lm.lon); AUTO[c.name] = lm.name + ' · ' + (Math.abs(q.xtk) < 0.05 ? 'on course' : Math.abs(q.xtk).toFixed(1) + ' NM ' + (q.xtk > 0 ? 'R' : 'L')); } });
+  if (NAV.length) NL.legs.forEach(l => { l.vor = NC.vorFix(l.lat, l.lon, NAV, 40, E.inverse, (a, o) => wmm(a, o, 0, year)); });
+  NL.terrain = null;
+  if (TERR && TERR.key === geoKey() && NL.legs.length) {
+    const tk = NC.terrainCheck(TERR.prof, NL.profile, NL.totalNm, 3); NL.terrain = tk;
+    if (tk) {
+      const at = `${tk.at.toFixed(0)} NM from ${DEP.id}`, g = Math.round(tk.ground / 10) * 10;
+      if (tk.minClear < 0) msgs.unshift({ bad: true, t: `Terrain: your planned climb or cruise is below the ground about ${at} (ground about ${g.toLocaleString()} ft). Climb higher before that point or choose another route.` });
+      else if (tk.minClear < 1000) msgs.unshift({ bad: true, t: `Terrain: only about ${Math.round(tk.minClear / 10) * 10} ft between you and the ground ${at} (ground about ${g.toLocaleString()} ft). Plan at least 1,000 ft above the ground, 2,000 ft in mountains. Towers and other obstacles are not included.` });
+      else msgs.push({ t: `Terrain: highest ground within 2 NM of course is about ${(Math.round(tk.maxGround / 10) * 10).toLocaleString()} ft; your path stays at least ${(Math.round(tk.minClear / 10) * 10).toLocaleString()} ft above it. Towers and other obstacles are not included.` });
+    }
+  } else loadTerrain();
   RWX = routeWx();
-  if (RWX && RWX.cloud && !RWX.cloud.ok) msgs.unshift({ bad: true, cloud: true, t: `${cr.toLocaleString()} ft is too close to the clouds: ${RWX.cloud.where} ceiling about ${RWX.cloud.limitMsl.toLocaleString()} ft MSL, and VFR needs 500 ft below. ` + (RWX.cloud.suggest ? `Try ${RWX.cloud.suggest.toLocaleString()} ft. ` : '') + RWX.cloud.note + (RWX.cloud.suggest ? ' The app does not check terrain yet: confirm this altitude clears terrain and obstacles on your sectional.' : '') });
+  if (RWX && RWX.cloud && !RWX.cloud.ok) msgs.unshift({ bad: true, cloud: true, t: `${cr.toLocaleString()} ft is too close to the clouds: ${RWX.cloud.where} ceiling about ${RWX.cloud.limitMsl.toLocaleString()} ft MSL, and VFR needs 500 ft below. ` + (RWX.cloud.suggest ? `Try ${RWX.cloud.suggest.toLocaleString()} ft. ` : '') + RWX.cloud.note + (RWX.cloud.suggest ? (NL.terrain ? ' This allows for the terrain on your route; check towers and other obstacles on the sectional.' : ' Terrain is still loading: confirm this altitude clears terrain and obstacles on your sectional.') : '') });
   if (NL.legs.length && NL.altitudeRule.ok) msgs.push({ t: `${cr.toLocaleString()} ft fits the VFR rule for magnetic course ${r3(NL.altitudeRule.mc)}° (${NL.altitudeRule.need}).` });
   if (NL.legs.length && NL.reserve.ok) msgs.push({ t: `Lands with ${NL.fuelRem.toFixed(1)} gal, above the ${S.reserve}-minute reserve of ${NL.reserve.gal.toFixed(1)} gal.` });
   render(msgs);
@@ -423,12 +492,14 @@ function render(msgs) {
   document.querySelectorAll('[data-alt]').forEach(b => b.addEventListener('click', () => { S.alt = +b.dataset.alt; $('alt').value = S.alt; save(); run(); }));
   $('nlTitle').textContent = ok ? `${DEP.id} → ${DST.id}` : 'Navlog';
   $('sumbar').innerHTML = ok ? `<span>${NL.totalNm.toFixed(1)} NM</span><span>${mmss(NL.eteMin)}</span><span>${NL.fuelUsed.toFixed(1)} gal</span><span>MC ${r3(NL.altitudeRule.mc)}°</span>` : '<span>Pick two airports</span>';
-  drawProfile(); renderNavlog(); setWindStatus(); renderWeather();
+  drawProfile(); renderNavlog(); setWindStatus(); renderWeather(); drawMap();
 }
 function drawProfile() {
   const box = $('fig'); if (!NL || !NL.legs.length) { box.innerHTML = ''; return; }
   const W = box.clientWidth, H = box.clientHeight, L = 44, R = 16, T = 16, B = 38, total = NL.totalNm;
-  const top = Math.max(+S.alt + 1000, 3000), X = d => L + d / total * (W - L - R), Y = a => T + (1 - a / top) * (H - T - B);
+  const tp = TERR && TERR.key === geoKey() ? TERR.prof : null, gmax = tp ? Math.max.apply(null, tp.map(t => t.ft)) : 0;
+  const top = Math.max(+S.alt + 1000, 3000, Math.ceil((gmax + 1000) / 1000) * 1000), X = d => L + d / total * (W - L - R), Y = a => T + (1 - a / top) * (H - T - B);
+  const terr = tp ? `<polygon class="terr" points="${X(0)},${Y(0)} ${tp.map(t => X(t.d).toFixed(1) + ',' + Y(t.ft).toFixed(1)).join(' ')} ${X(total)},${Y(0)}"/>` : '';
   const pts = NL.profile.map(p => `${X(p.d).toFixed(1)},${Y(p.alt).toFixed(1)}`).join(' ');
   const step = top > 8000 ? 2000 : 1000, grid = [];
   for (let a = 0; a <= top; a += step) grid.push(`<line x1="${L}" x2="${W - R}" y1="${Y(a)}" y2="${Y(a)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(a) + 4}" text-anchor="end">${a ? a / 1000 + 'k' : '0'}</text>`);
@@ -438,11 +509,11 @@ function drawProfile() {
   const lab = (p, t, anchor, below) => p ? `<circle cx="${X(p.d)}" cy="${Y(p.alt)}" r="4.5" fill="var(--card)" stroke="var(--mag)" stroke-width="2.5"/><text x="${X(p.d) + (anchor === 'end' ? -8 : 8)}" y="${Y(p.alt) + (below ? 20 : -9)}" text-anchor="${anchor}" style="fill:var(--ink);font-weight:600">${t}</text>` : '';
   const narrow = W < 560;
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${grid.join('')}${ticks}
-<polygon points="${X(0)},${Y(0)} ${pts} ${X(total)},${Y(0)}" fill="color-mix(in srgb, var(--mag) 10%, transparent)"/>
+<polygon points="${X(0)},${Y(0)} ${pts} ${X(total)},${Y(0)}" fill="color-mix(in srgb, var(--mag) 10%, transparent)"/>${terr}
 <polyline points="${pts}" fill="none" stroke="var(--mag)" stroke-width="3" stroke-linejoin="round"/>
 ${lab(toc, (narrow ? 'TOC ' : 'Top of climb ') + (toc ? toc.d.toFixed(1) : ''), 'start', narrow)}${lab(tod, (narrow ? 'TOD ' : 'Top of descent ') + (tod ? (total - tod.d).toFixed(1) + ' NM out' : ''), 'end', false)}
 <text x="${X(0)}" y="${H - 6}" style="fill:var(--ink);font-weight:600">${esc(DEP.id)}</text><text x="${X(total)}" y="${H - 6}" text-anchor="end" style="fill:var(--ink);font-weight:600">${esc(DST.id)}</text>
-<text x="${(X(0) + X(total)) / 2}" y="${H - 6}" text-anchor="middle">NM from ${esc(DEP.id)}</text></svg>`;
+<text x="${(X(0) + X(total)) / 2}" y="${H - 6}" text-anchor="middle">${tp && !narrow ? 'NM from ' + esc(DEP.id) + ' · brown = ground' : 'NM from ' + esc(DEP.id)}</text></svg>`;
   $('fig').setAttribute('aria-label', `Flight profile: climb to ${S.alt} ft, top of climb at ${toc ? toc.d.toFixed(1) : '?'} NM, top of descent ${tod ? (total - tod.d).toFixed(1) : '?'} NM before ${DST.id}`);
 }
 const cap = x => x ? x.charAt(0).toUpperCase() + x.slice(1) : x;
@@ -497,25 +568,112 @@ ${saved ? '<div class="hint" style="color:var(--good)">Saved on this device for 
   });
   $('wxAmend').innerHTML = notes.map(n => `<div class="msg bad" style="background:var(--warnbg);color:var(--warn)"><div style="flex:1"><b>${esc(n.id)} has a new TAF</b>, issued ${esc(lclock(Date.parse(n.iss)))}${esc(ab)}. Review the forecast below.</div><button class="btn ghost" type="button" data-seen="${esc(n.id)}" data-iss="${esc(n.iss)}" style="min-height:44px">Got it</button></div>`).join('');
 }
-const nameOf = l => S.names[l.to] || (l.to.startsWith('CP') ? l.to.replace('CP', 'Checkpoint ') + ' NM' : l.to);
+const nameOf = l => S.names[l.to] || (/^CP\d+$/.test(l.to) ? (AUTO[l.to] || l.to.replace('CP', 'Checkpoint ') + ' NM') : l.note ? l.to + ' · ' + l.note : l.turn ? l.to + ' · turn' : l.to);
+const vorTxt = l => l.vor ? `${l.vor.id} ${l.vor.freq.toFixed(2)} R-${r3(l.vor.radial)} ${l.vor.nm.toFixed(0)} NM` : '';
 function renderNavlog() {
   const body = $('nlBody'); if (!NL || !NL.legs.length) { body.innerHTML = ''; return; }
   const [hh, mi] = (S.time || '12:00').split(':').map(Number), fob = (+S.fob).toFixed(1);
   if (S.view === 'table') {
-    const rows = NL.legs.map(l => `<tr><td>${esc(nameOf(l))}</td><td>${esc(l.altLabel)}</td><td>${r3(l.windDir)}/${Math.round(l.windSpd)}</td><td>${sgn(l.oat)}°</td><td>${Math.round(l.tas)}</td><td>${r3(l.tc)}</td><td>${sgn(l.wca)}</td><td>${r3(l.th)}</td><td>${sgn(l.va)}</td><td>${r3(l.mh)}</td><td>${sgn(l.dev)}</td><td class="big">${r3(l.ch)}</td><td>${l.distNm.toFixed(1)}</td><td>${l.remNm.toFixed(1)}</td><td>${Math.round(l.gs)}</td><td>${mmss(l.eteMin)}</td><td>${clk(l.etaClock)}</td><td>${l.legGal.toFixed(1)}</td><td>${l.fuelRem.toFixed(1)}</td></tr>`).join('');
-    body.innerHTML = `<div class="scroll"><table class="nl"><thead><tr><th>Checkpoint</th><th>Alt</th><th>Wind</th><th>Temp</th><th>TAS</th><th>TC</th><th>WCA</th><th>TH</th><th>VA</th><th>MH</th><th>DEV</th><th>CH</th><th>Dist</th><th>Rem</th><th>GS</th><th>ETE</th><th>ETA</th><th>Fuel</th><th>Fuel rem</th></tr></thead><tbody>
-<tr class="dep"><td><b>${esc(DEP.id)}</b> · depart ${clk(hh * 60 + mi)}</td><td>${DEP.elev}</td><td colspan="10" style="text-align:left;font-family:Inter,sans-serif;color:var(--soft)">Start, taxi, takeoff ${(+S.taxi).toFixed(1)} gal</td><td></td><td>${NL.totalNm.toFixed(1)}</td><td></td><td></td><td>${clk(hh * 60 + mi)}</td><td></td><td>${fob}</td></tr>${rows}</tbody>
-<tfoot><tr><td>Totals</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${NL.totalNm.toFixed(1)}</td><td></td><td></td><td>${mmss(NL.eteMin)}</td><td></td><td>${NL.fuelUsed.toFixed(1)}</td><td>${NL.fuelRem.toFixed(1)}</td></tr></tfoot></table></div>`;
+    const rows = NL.legs.map(l => `<tr><td>${esc(nameOf(l))}</td><td>${esc(l.altLabel)}</td><td>${r3(l.windDir)}/${Math.round(l.windSpd)}</td><td>${sgn(l.oat)}°</td><td>${Math.round(l.tas)}</td><td>${r3(l.tc)}</td><td>${sgn(l.wca)}</td><td>${r3(l.th)}</td><td>${sgn(l.va)}</td><td>${r3(l.mh)}</td><td>${sgn(l.dev)}</td><td class="big">${r3(l.ch)}</td><td>${l.distNm.toFixed(1)}</td><td>${l.remNm.toFixed(1)}</td><td>${Math.round(l.gs)}</td><td>${mmss(l.eteMin)}</td><td>${clk(l.etaClock)}</td><td>${l.legGal.toFixed(1)}</td><td>${l.fuelRem.toFixed(1)}</td><td style="text-align:left">${esc(vorTxt(l))}</td></tr>`).join('');
+    body.innerHTML = `<div class="scroll"><table class="nl"><thead><tr><th>Checkpoint</th><th>Alt</th><th>Wind</th><th>Temp</th><th>TAS</th><th>TC</th><th>WCA</th><th>TH</th><th>VA</th><th>MH</th><th>DEV</th><th>CH</th><th>Dist</th><th>Rem</th><th>GS</th><th>ETE</th><th>ETA</th><th>Fuel</th><th>Fuel rem</th><th>VOR check</th></tr></thead><tbody>
+<tr class="dep"><td><b>${esc(DEP.id)}</b> · depart ${clk(hh * 60 + mi)}</td><td>${DEP.elev}</td><td colspan="10" style="text-align:left;font-family:Inter,sans-serif;color:var(--soft)">Start, taxi, takeoff ${(+S.taxi).toFixed(1)} gal</td><td></td><td>${NL.totalNm.toFixed(1)}</td><td></td><td></td><td>${clk(hh * 60 + mi)}</td><td></td><td>${fob}</td><td></td></tr>${rows}</tbody>
+<tfoot><tr><td>Totals</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${NL.totalNm.toFixed(1)}</td><td></td><td></td><td>${mmss(NL.eteMin)}</td><td></td><td>${NL.fuelUsed.toFixed(1)}</td><td>${NL.fuelRem.toFixed(1)}</td><td></td></tr></tfoot></table></div>`;
     return;
   }
   const cell = (k, v) => `<div class="cell"><small>${k}</small><b>${v}</b></div>`;
   const dep = `<article class="leg dep"><div class="hd"><div><div class="eyebrow">DEPART ${clk(hh * 60 + mi)}</div><div class="nm">${esc(DEP.id)} · ${esc(DEP.name)}</div></div></div><div class="cells">${cell('Elev', DEP.elev)}${cell('To go', NL.totalNm.toFixed(1))}${cell('Fuel', fob)}${cell('Taxi', '−' + (+S.taxi).toFixed(1))}</div></article>`;
   body.innerHTML = '<div class="legs">' + dep + NL.legs.map((l, i) => `<article class="leg"><div class="hd"><div style="flex:1"><div class="eyebrow">LEG ${i + 1} · ETA ${clk(l.etaClock)}</div><input class="nm" data-k="${esc(l.to)}" value="${esc(nameOf(l))}" aria-label="Checkpoint name"></div><div class="ch"><small>Compass hdg</small><b>${r3(l.ch)}</b></div></div>
-<div class="cells">${cell('Alt', esc(l.altLabel))}${cell('Wind', r3(l.windDir) + '/' + Math.round(l.windSpd))}${cell('TC', r3(l.tc))}${cell('WCA', sgn(l.wca))}${cell('TH', r3(l.th))}${cell('VA', sgn(l.va))}${cell('MH', r3(l.mh))}${cell('DEV', sgn(l.dev))}${cell('Dist', l.distNm.toFixed(1))}${cell('GS', Math.round(l.gs))}${cell('ETE', mmss(l.eteMin))}${cell('Fuel rem', l.fuelRem.toFixed(1))}</div></article>`).join('') + '</div>';
+<div class="cells">${cell('Alt', esc(l.altLabel))}${cell('Wind', r3(l.windDir) + '/' + Math.round(l.windSpd))}${cell('TC', r3(l.tc))}${cell('WCA', sgn(l.wca))}${cell('TH', r3(l.th))}${cell('VA', sgn(l.va))}${cell('MH', r3(l.mh))}${cell('DEV', sgn(l.dev))}${cell('Dist', l.distNm.toFixed(1))}${cell('GS', Math.round(l.gs))}${cell('ETE', mmss(l.eteMin))}${cell('Fuel rem', l.fuelRem.toFixed(1))}</div>${l.vor ? `<div class="vor">VOR check: ${esc(vorTxt(l))}</div>` : ''}</article>`).join('') + '</div>';
   body.querySelectorAll('input.nm').forEach(inp => inp.addEventListener('change', () => { S.names[inp.dataset.k] = inp.value.trim(); save(); }));
 }
+/* ---------- Sectional chart ---------- */
+const SEC = 'https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Sectional/MapServer/tile/{z}/{y}/{x}';
+const TAC = 'https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Terminal/MapServer/tile/{z}/{y}/{x}';
+let MAP = null, OVL = null, TMP = null, fitKey = '', TAP = null, BOUNDS = null, MOVED = false, FITTING = false;
+function fitRoute() { if (!MAP || !BOUNDS || !$('map').clientHeight) return; FITTING = true; MAP.invalidateSize(); MAP.fitBounds(BOUNDS, { padding: DESK.matches ? [30, 64] : [20, 36], maxZoom: 11, animate: false }); FITTING = false; }
+function initMap() {
+  if (MAP || !window.L) return;
+  MAP = L.map('map', { minZoom: 6, maxZoom: 14, zoomSnap: 0.5, worldCopyJump: true, tap: true });
+  L.tileLayer(SEC, { minNativeZoom: 8, maxNativeZoom: 12, maxZoom: 14, attribution: 'FAA VFR charts' }).addTo(MAP);
+  L.tileLayer(TAC, { minNativeZoom: 10, maxNativeZoom: 12, maxZoom: 14, bounds: [[17.4, -68.2], [18.9, -64.2]], attribution: '' }).addTo(MAP);
+  OVL = L.layerGroup().addTo(MAP); window.NB_MAP = MAP;
+  MAP.on('click', e => onTap(e.latlng));
+  MAP.on('dragstart', () => { MOVED = true; }); MAP.on('zoomstart', () => { if (!FITTING) MOVED = true; });
+  new ResizeObserver(() => { MAP.invalidateSize(); if (!MOVED) fitRoute(); }).observe($('map'));
+}
+const ico = (cls, size) => L.divIcon({ className: '', html: `<div class="${cls}"></div>`, iconSize: [size, size], iconAnchor: cls.startsWith('pin') ? [size / 2, size + 2] : [size / 2, size / 2] });
+function drawMap() {
+  initMap(); if (!MAP) return;
+  OVL.clearLayers();
+  const ok = NL && NL.legs.length;
+  $('mapTitle').textContent = ok ? `Sectional · ${DEP.id} → ${DST.id}` : 'Sectional';
+  drawPins();
+  if (!ok) return;
+  const R = NL.route, step = Math.max(0.5, R.total / 240), line = [];
+  for (let d = 0; d < R.total; d += step) { const q = R.at(d); line.push([q.lat, q.lon]); }
+  line.push([DST.lat, DST.lon]);
+  L.polyline(line, { color: '#fff', weight: 8, opacity: .85, interactive: false }).addTo(OVL);
+  L.polyline(line, { color: '#A3216F', weight: 4, interactive: false }).addTo(OVL);
+  NL.points.forEach((c, i) => {
+    const end = i === 0 || i === NL.points.length - 1, auto = /^CP\d+$/.test(c.name);
+    let m;
+    if (end) m = L.circleMarker([c.lat, c.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#14233C', fillOpacity: 1 });
+    else if (c.turn) m = L.marker([c.lat, c.lon], { icon: ico('dia', 18), keyboard: false });
+    else if (!auto) m = L.marker([c.lat, c.lon], { icon: ico('pin', 22), keyboard: false });
+    else m = L.circleMarker([c.lat, c.lon], { radius: 5, color: '#14233C', weight: 2, fillColor: '#fff', fillOpacity: 1 });
+    const lbl = end ? c.name : auto ? c.name.replace('CP', '') : c.name;
+    m.bindTooltip(lbl, { permanent: true, direction: 'right', offset: [8, 0], className: 'cpl' + (auto || end ? '' : ' mk') }).addTo(OVL);
+    m.on('click', ev => { L.DomEvent.stopPropagation(ev); onTap(L.latLng(c.lat, c.lon)); });
+  });
+  if (TAP) TMP = L.marker([TAP.lat, TAP.lon], { icon: ico('pin tmp', 22), interactive: false }).addTo(OVL);
+  if (fitKey !== geoKey()) { fitKey = geoKey(); BOUNDS = L.latLngBounds(line); if (!PINS().via.length) MOVED = false; if (!MOVED) fitRoute(); }
+}
+function onTap(ll) {
+  if (!NL || !NL.legs.length) return;
+  const z = MAP.getZoom(), mpp = 40075016.686 * Math.cos(ll.lat * Math.PI / 180) / Math.pow(2, z + 8);
+  const snapNm = Math.min(3, Math.max(0.3, 26 * mpp / 1852)), sn = NC.snap(ll.lat, ll.lng, APTS, NAV, snapNm);
+  const lat = sn ? sn.lat : ll.lat, lon = sn ? sn.lon : ll.lng, q = NL.route.project(lat, lon), off = Math.abs(q.xtk);
+  const used = new Set(NL.points.map(p => p.name));
+  let name = sn ? sn.name : 'Point ' + q.d.toFixed(0) + ' NM'; if (used.has(name)) name += ' 2';
+  TAP = { lat, lon, d: q.d, xtk: q.xtk, name };
+  const near = off <= 2, side = off < 0.05 ? 'on the course line' : `${off.toFixed(1)} NM ${q.xtk > 0 ? 'right' : 'left'} of course`;
+  $('sheet').innerHTML = `<label class="f" for="tapName">Checkpoint name<input id="tapName" value="${esc(name)}" autocomplete="off"></label>
+<p class="hint" style="margin:0">${sn ? 'Snapped to ' + esc(sn.name) + '. ' : ''}${side}, ${q.d.toFixed(1)} NM from ${esc(DEP.id)}.${near ? '' : ' Too far off course to use as a checkpoint on the line; fly over it to bend the route there.'}</p>
+<div class="btns">${near ? '<button class="btn" type="button" data-tap="mark">Add checkpoint</button>' : ''}<button class="btn ${near ? 'ghost' : ''}" type="button" data-tap="via">Fly over it (adds a turn)</button><button class="btn ghost" type="button" data-tap="no">Cancel</button></div>`;
+  $('sheet').hidden = false; drawMap();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-tap]'); if (!b || !TAP) return;
+  const how = b.dataset.tap, nm = ($('tapName').value || TAP.name).trim().slice(0, 40) || TAP.name, P = PINS();
+  if (how === 'mark') P.marks.push({ name: nm, lat: TAP.lat, lon: TAP.lon });
+  if (how === 'via') {
+    /* insert the turn in route order */
+    const RT = E.makeRoute(routeNodes()), at = RT.project(TAP.lat, TAP.lon).d;
+    const order = P.via.map(v => RT.project(v.lat, v.lon).d); let i = 0; while (i < order.length && order[i] < at) i++;
+    P.via.splice(i, 0, { name: nm, lat: TAP.lat, lon: TAP.lon });
+  }
+  TAP = null; $('sheet').hidden = true; save(); run();
+});
+function drawPins() {
+  const box = $('pins'); if (!DEP || !DST) { box.innerHTML = ''; return; }
+  const P = PINS(), rows = [];
+  P.via.forEach((v, i) => rows.push(`<div class="prow"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="5" y="5" width="12" height="12" transform="rotate(45 11 11)" fill="#fff" stroke="#A3216F" stroke-width="3"/></svg><div>${esc(v.name)}<small>Turn point · fly over</small></div><button type="button" data-rm="v${i}">Remove</button></div>`));
+  P.marks.forEach((m, i) => { const pt = NL && NL.points.find(p => p.name === m.name); rows.push(`<div class="prow"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 21 C5 13 4 11 4 8.5 A7 7 0 0 1 18 8.5 C18 11 17 13 11 21Z" fill="#A3216F"/></svg><div>${esc(m.name)}<small>${pt ? esc(pt.note || '') + ' · ' + pt.d.toFixed(1) + ' NM from ' + esc(DEP.id) : 'Checkpoint'}</small></div><button type="button" data-rm="m${i}">Remove</button></div>`); });
+  box.innerHTML = rows.length ? rows.join('') + '<div class="prow" style="grid-template-columns:1fr auto"><span class="hint">Your checkpoints and turns are saved for this route.</span><button type="button" data-rm="all">Clear all</button></div>' : '';
+  $('mapHint').textContent = rows.length ? `${rows.length} added` : 'Tap the chart to add a checkpoint';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-rm]'); if (!b) return;
+  const P = PINS(), k = b.dataset.rm;
+  if (k === 'all') { P.via = []; P.marks = []; } else (k[0] === 'v' ? P.via : P.marks).splice(+k.slice(1), 1);
+  save(); run();
+});
+const DESK = window.matchMedia('(min-width:900px)');
+function placeMap() { const slot = $(DESK.matches ? 'slotDesk' : 'slotPhone'); if ($('mapCard').parentNode !== slot) slot.appendChild($('mapCard')); if (MAP) setTimeout(() => { MAP.invalidateSize(); if (!MOVED) fitRoute(); }, 50); }
 function show(v) {
-  ['plan', 'weather', 'navlog', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  if (v === 'chart' && DESK.matches) v = 'plan';
+  ['plan', 'chart', 'weather', 'navlog', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  if (v === 'chart' || v === 'plan') placeMap();
   document.querySelectorAll('[data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (v === 'plan') drawProfile();
   try { history.replaceState(null, '', '#' + v); } catch (e) {}
@@ -529,7 +687,8 @@ if (S.view === 'table') { $('vTable').setAttribute('aria-pressed', 'true'); $('v
 $('log').innerHTML = RELEASES.map(r => `<div class="rel"><div class="relhd"><b>${esc(r.v)}</b><span class="pill ${r.status === 'done' ? '' : 'next'}">${esc(r.checks || 'Planned')}</span></div>${r.date ? `<div class="hint">Released ${esc(r.date)}</div>` : ''}<ul>${r.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${r.notes ? `<p class="hint">${esc(r.notes)}</p>` : ''}</div>`).join('');
 wireInputs();
 const fig = new ResizeObserver(() => drawProfile()); fig.observe($('fig'));
-const startView = (location.hash || '').slice(1); if (['weather', 'navlog', 'settings'].includes(startView)) show(startView);
+const startView = (location.hash || '').slice(1); if (['chart', 'weather', 'navlog', 'settings'].includes(startView)) show(startView);
+placeMap(); DESK.addEventListener('change', () => { placeMap(); if (!$('v-chart').hidden && DESK.matches) show('plan'); });
 $('wLive').addEventListener('click', () => { S.windMode = 'live'; windErrKey = ''; save(); run(); });
 $('wHand').addEventListener('click', () => { S.windMode = 'manual'; save(); run(); });
 $('wxRefresh').addEventListener('click', async () => { const b = $('wxRefresh'); b.disabled = true; b.textContent = 'Refreshing…'; await loadFeeds(true); windErrKey = ''; await loadWinds(true); run(); b.disabled = false; b.textContent = 'Refresh'; });
@@ -543,6 +702,7 @@ fetch('airports.json').then(r => r.json()).then(rows => {
   for (const r of rows) { const o = Object.assign(aptObj(r), { raw: r }); [r[0], r[1], r[2]].forEach(c => { if (c && !IDX.has(c)) IDX.set(c, o); }); }
   wireApt('from'); wireApt('to'); run();
   loadFeeds().then(run); loadTz().then(run);
+  fetch('navaids.json').then(r => r.json()).then(j => { NAV = j.rows || []; run(); }).catch(() => {});
 }).catch(() => { $('from-p').textContent = 'Could not load the airport list. Reload the page.'; });
 }
 </script>

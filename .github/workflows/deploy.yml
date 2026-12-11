@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '*/15 * * * *'   # refresh METARs and TAFs (GitHub may delay scheduled runs)
+    - cron: '7,22,37,52 * * * *'   # refresh METARs and TAFs (GitHub may delay scheduled runs)
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Acceptance tests
-        run: node test/run.js && node test/weather.test.js
+        run: node test/run.js && node test/weather.test.js && node test/chart.test.js
       - name: Build site
         run: python3 build.py
       - name: Fetch weather (METAR, TAF)
