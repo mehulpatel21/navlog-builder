@@ -175,7 +175,7 @@ main{padding-bottom:150px}
 </style>
 
 <header class="top"><div class="wrap bar">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.4</span></div>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 0.5</span></div>
 <nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="weather">Weather</button><button data-v="navlog">Navlog</button><button data-v="learn">Learn</button><button data-v="settings">Aircraft settings</button></nav>
 </div></header>
 
@@ -248,6 +248,11 @@ main{padding-bottom:150px}
 <div class="seg" role="group" aria-label="View"><button id="vCards" aria-pressed="true">Leg cards</button><button id="vTable" aria-pressed="false">Full table</button></div>
 </div>
 <div class="kpis" id="nlKpis"></div>
+<div class="card stack" id="expCard">
+<div class="row"><h2 style="margin:0">Print or share</h2><span class="hint" id="expForm"></span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="exPdf">Navlog PDF</button><button class="btn ghost" type="button" id="exBlank">Blank practice copy</button><button class="btn ghost" type="button" id="exForm">Use my Century Air form</button><input type="file" id="exFile" accept="application/pdf,.pdf" hidden></div>
+<p class="hint" id="expNote">Landscape, the same boxes as the Century Air navlog, 10 legs a page. On a phone it opens the share sheet so you can save, print or send it.</p>
+</div>
 <p class="hint">Tap any number to see how to work it out with an E6B, plotter and sectional. Tap a checkpoint name to rename it.</p>
 <div id="nlBody"></div>
 <div class="stack" id="nlMsgs"></div>
@@ -319,6 +324,7 @@ main{padding-bottom:150px}
 <script>/*WEATHER*/</script>
 <script>/*CHART*/</script>
 <script>/*TEACH*/</script>
+<script>/*EXPORT*/</script>
 <script>/*LEAFLET*/</script>
 <script>
 {
@@ -330,7 +336,7 @@ const RELEASES = [
   { v: 'Build 0.2 · Live weather', date: 'Dec 11, 2026', status: 'done', items: ['Hosted on GitHub Pages with its own web address', 'METARs and TAFs for the lower 48, Alaska and Puerto Rico, refreshed every 15 minutes', 'Nearest TAF used and named when an airport has none', 'Plain-English decoding and the TAF period for your departure and arrival times', 'Winds aloft per leg and time from NOAA GFS/HRRR (Open-Meteo), with hand entry as a fallback', 'Cloud clearance check with a suggested altitude', 'Freshness on every item, refresh, offline copy, and an in-app notice when a TAF on your route is amended', 'Times over an hour shown as h:mm:ss; altitude suggestions remind you to check terrain, which the app does not know yet'], checks: '78 of 78 passed', notes: '24 new weather checks: real METAR and TAF decoding, TAF period selection incl. TEMPO, cloud clearance and suggested altitudes east and west, freshness, nearest station, and the live-wind navlog matching the worked KCDW to KAVP log within ±1° and ±0.4 kt. Plus the 54 engine checks. Live-checked on KCDW to KAVP, PANC to PAFA and TJSJ to TJPS. Amendment notices show inside the app; phone push notifications need a later build.' },
   { v: 'Build 0.3 · Real chart', date: 'Dec 11, 2026', status: 'done', items: ['The live FAA VFR sectional with your route, checkpoints and turn points drawn on it (Puerto Rico uses the FAA terminal area chart, which is the FAA chart that covers it)', 'Tap the chart to add a checkpoint: within 2 NM of course it is placed on the course line and noted as left or right of it', 'Farther away, fly over it: the route bends there and every leg, heading and altitude-rule check follows the new path', 'Taps snap to the nearest airport or VOR; automatic checkpoints are named after a nearby airport or VOR when one is within 3 NM', 'VOR cross-check for every checkpoint: nearest VOR, frequency, radial and distance', 'Terrain along the course and 2 NM either side, drawn under the flight profile, with a warning under 1,000 ft clearance and terrain used in altitude suggestions', 'Chart tab on the phone; the chart sits on the Plan page on a computer'], checks: '120 of 120 passed', notes: '42 new checks on three routes (KCDW to KAVP, PANC to PAFA, TJSJ to TJPS) against WGS-84 reference values: tapped and turn-route checkpoints land within 0.0001 NM of their computed positions (target 0.5 NM), off-course distances within 0.001 NM, plus snapping, VOR radials and terrain clearance. The 78 earlier checks still pass, and a route with no turn points gives exactly the Build 0.2 navlog. Terrain is a 90 m elevation model and leaves out towers and other obstacles. The VOR list comes from OurAirports and may include VORs since decommissioned, so confirm on the sectional.' },
   { v: 'Build 0.4 · Teach', date: 'Dec 11, 2026', status: 'done', items: ['Tap any number on the navlog (cards or table) to see how to work it out by hand with your own numbers', 'Steps for the metal E6B wind side and calculator side, the plotter, the sectional, the POH and the compass card, plus a quick mental check', 'Pictures of the E6B wind face with your grommet and wind dot, and of the calculator scales for time and fuel', 'Learn: five short lessons (course and distance, wind triangle, true to compass heading, time-speed-distance-fuel, picking an altitude)', 'Practice: endless numbered problems, graded to ±2°, ±2 kt, ±0:30 and ±0.2 gal, with a running score and a Show me how button', 'Learn tab on phone and computer'], checks: '137 of 137 passed', notes: '17 new checks: every one of 18 boxes on every leg has steps whose answer matches the navlog; the true-magnetic-compass chain holds on every leg; the E6B wind-dot method matches the wind-triangle formula in 96 cases to 1e-14 kt; both paper navlogs are reproduced by the hand method (WCA within 1° on all 13 legs, GS within 1 kt on cruise legs); the mental drift check stays within 3°; 500 practice problems are solvable and grading handles tolerances, blanks, mm:ss and headings across north.' },
-  { v: 'Build 0.5 · Export', status: 'next', items: ['PDF on the Century Air form and a blank practice copy'] },
+  { v: 'Build 0.5 · Export', date: 'Dec 11, 2026', status: 'done', items: ['Navlog PDF in the Century Air form’s layout: every box filled, checkpoints with VOR ident and frequency, departure and destination, log time, totals and four lines of notes (altitude rule, weather, terrain and top of descent, fuel)', 'Use my Century Air form: pick your copy of the form once and navlogs print right on it; it stays on your device and is never uploaded', 'Blank practice copy of the form', 'Long routes continue onto more pages, 10 legs each', 'On a phone the PDF opens in the share sheet (save, print, AirDrop, email); on a computer it downloads'], checks: '152 of 152 passed', notes: '15 new checks: every box on the form matches the navlog, taxi fuel goes on the first leg, page breaks every 10 legs with the checkpoint carried over and totals on the last page, symbols the PDF fonts cannot print are swapped, the PDF is the form’s exact page size, a form is recognised by its field names and other PDFs are refused, and filling your form removes its empty fill-in boxes. Checked by eye on the real Century Air form: the numbers sit in their boxes. Your form file is not in the public app, because it belongs to Century Air.' },
   { v: 'Build 1.0 · Release', status: 'next', items: ['Install to home screen and full offline use'] }
 ];
 const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, pins: {}, view: 'cards', windMode: 'live', alerts: true, tafSeen: {} };
@@ -519,7 +525,9 @@ function kpiHtml() {
   return [['Distance', NL.totalNm.toFixed(1) + ' NM'], ['Time', mmss(NL.eteMin)], ['Fuel used', NL.fuelUsed.toFixed(1) + ' gal'], ['Land with', NL.fuelRem.toFixed(1) + ' gal'], ['True course', r3(NL.tcStart) + '°'], ['Variation', Math.abs(v).toFixed(0) + '°' + (v > 0 ? 'E' : 'W')]]
     .map(([k, x]) => `<div class="kpi"><small>${k}</small><b>${x}</b></div>`).join('');
 }
+let LASTMSGS = [];
 function render(msgs) {
+  LASTMSGS = msgs || [];
   const ok = NL && NL.legs.length;
   $('routeTitle').textContent = ok ? `${DEP.id} → ${DST.id}` : 'Route';
   $('routeSub').textContent = ok ? `${(+S.alt).toLocaleString()} ft · ${NL.legs.length} legs · TOD ${NL.tod.nmBefore.toFixed(1)} NM out` : '';
@@ -691,6 +699,59 @@ function renderLearn() {
 $('lLearn').addEventListener('click', () => { S.learnTab = 'lessons'; save(); renderLearn(); });
 $('lPrac').addEventListener('click', () => { S.learnTab = 'practice'; save(); renderLearn(); });
 
+/* ---------- Export: navlog PDF ---------- */
+let PDFLIB = null;
+function loadPdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  if (PDFLIB) return PDFLIB;
+  PDFLIB = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'pdf-lib.min.js'; sc.onload = () => ok(window.PDFLib); sc.onerror = () => { PDFLIB = null; no(new Error('Could not load the PDF tool. Check your connection.')); }; document.head.appendChild(sc); });
+  return PDFLIB;
+}
+const myForm = () => { try { const b = localStorage.getItem('nb-form'); if (!b) return null; const s2 = atob(b), u = new Uint8Array(s2.length); for (let i = 0; i < s2.length; i++) u[i] = s2.charCodeAt(i); return u; } catch (e) { return null; } };
+function setExpForm() { const has = !!localStorage.getItem('nb-form'); $('expForm').textContent = has ? 'Form: your Century Air form (saved on this device)' : 'Form: Navlog Builder layout'; $('exForm').textContent = has ? 'Use the built-in form' : 'Use my Century Air form'; }
+function exportCtx() {
+  const [hh, mi] = (S.time || '12:00').split(':').map(Number), abbr = TZ && TZ.id === DEP.id ? TZ.abbr : '';
+  const notes = [], cr = +S.alt, rule = NL.altitudeRule;
+  notes.push(`${DEP.id} to ${DST.id} ${NL.totalNm.toFixed(1)} NM, MC ${r3(rule.mc)}: ${cr.toLocaleString()} ft ${rule.ok ? 'fits' : 'does NOT fit'} the VFR rule. ${S.date} departs ${clk(hh * 60 + mi)} ${abbr}. ${liveWinds() ? 'GFS/HRRR forecast winds' : 'Hand-entered winds'}. ${S.rpm} RPM.${S.tail ? ' ' + S.tail + '.' : ''}`);
+  const cloud = LASTMSGS.find(m => m.cloud), terr = LASTMSGS.find(m => /^Terrain/.test(m.t));
+  notes.push(cloud ? '!! ' + cloud.t : RWX && RWX.dst.at && RWX.dst.at.main ? `Weather at arrival (${RWX.dst.t.row[0]} TAF): ${WX.periodText(RWX.dst.at.main)}.` : 'Weather: get a briefing; no TAF period loaded for this time.');
+  notes.push((terr ? (terr.bad ? '!! ' : '') + terr.t + ' ' : '') + `Top of descent ${NL.tod.nmBefore.toFixed(1)} NM before ${DST.id}.`);
+  notes.push(`Fuel ${(+S.fob).toFixed(1)} gal usable, taxi ${(+S.taxi).toFixed(1)}, land with ${NL.fuelRem.toFixed(1)} gal (${S.reserve}-min reserve ${NL.reserve.gal.toFixed(1)}). Made with Navlog Builder: planning aid, verify with a current chart and briefing.`);
+  return { dep: { id: DEP.id, name: DEP.name, elev: DEP.elev }, dst: { id: DST.id, name: DST.name, elev: DST.elev }, depClock: hh * 60 + mi, tz: abbr, taxi: +S.taxi, names: l => nameOf(l),
+    totals: { dist: NL.totalNm.toFixed(1), ete: mmss(NL.eteMin), fuel: NL.fuelUsed.toFixed(1) }, notes };
+}
+async function deliver(bytes, name) {
+  const blob = new Blob([bytes], { type: 'application/pdf' });
+  try { const file = new File([blob], name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) { await navigator.share({ files: [file], title: name }); return 'shared'; } } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return 'downloaded';
+}
+async function doExport(blank) {
+  const btn = $(blank ? 'exBlank' : 'exPdf'), old = btn.textContent;
+  if (!blank && (!NL || !NL.legs.length)) { $('expNote').textContent = 'Pick two airports first.'; return; }
+  btn.disabled = true; btn.textContent = 'Making PDF…';
+  try {
+    const P = await loadPdfLib(), form = myForm();
+    const bytes = await window.NavExport.build(P, blank ? null : NL, blank ? null : exportCtx(), { blank, formBytes: form || undefined });
+    const name = blank ? 'Navlog blank.pdf' : `Navlog ${DEP.id}-${DST.id} ${S.date}.pdf`;
+    const how = await deliver(bytes, name);
+    $('expNote').textContent = how === 'cancelled' ? 'Cancelled.' : `${name} ${how === 'shared' ? 'ready in the share sheet' : 'downloaded'}${!blank && NL.legs.length > 10 ? ` (${Math.ceil(NL.legs.length / 10)} pages)` : ''}.`;
+  } catch (e) { $('expNote').textContent = 'Could not make the PDF: ' + (e.message || e); }
+  btn.disabled = false; btn.textContent = old;
+}
+$('exPdf').addEventListener('click', () => doExport(false));
+$('exBlank').addEventListener('click', () => doExport(true));
+$('exForm').addEventListener('click', () => { if (localStorage.getItem('nb-form')) { try { localStorage.removeItem('nb-form'); } catch (e) {} setExpForm(); $('expNote').textContent = 'Back to the built-in form.'; } else $('exFile').click(); });
+$('exFile').addEventListener('change', async () => {
+  const f = $('exFile').files[0]; $('exFile').value = ''; if (!f) return;
+  try {
+    const bytes = new Uint8Array(await f.arrayBuffer()), P = await loadPdfLib(), chk = await window.NavExport.checkForm(P, bytes);
+    if (!chk.ok) { $('expNote').textContent = 'That file doesn’t look like the Century Air navigation log form (landscape, with its fill-in boxes), so the numbers would not line up. Still using the built-in form.'; return; }
+    let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    localStorage.setItem('nb-form', btoa(bin)); setExpForm(); $('expNote').textContent = 'Saved on this device only. Your navlogs will now print on your Century Air form.';
+  } catch (e) { $('expNote').textContent = 'Could not use that file: ' + (e.message || e); }
+});
+setExpForm();
+
 /* ---------- Sectional chart ---------- */
 const SEC = 'https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Sectional/MapServer/tile/{z}/{y}/{x}';
 const TAC = 'https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Terminal/MapServer/tile/{z}/{y}/{x}';
@@ -779,6 +840,7 @@ function show(v) {
   if (v === 'chart' && DESK.matches) v = 'plan';
   ['plan', 'chart', 'weather', 'navlog', 'learn', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
   if (v === 'learn') renderLearn();
+  if (v === 'navlog') loadPdfLib().catch(() => {});
   if (v === 'chart' || v === 'plan') placeMap();
   document.querySelectorAll('[data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (v === 'plan') drawProfile();
