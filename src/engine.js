@@ -227,7 +227,7 @@
     var R = makeRoute(nodes), total = R.total;
     out.totalNm = total; out.tcStart = R.segs[0].az; out.route = R;
     var pts = [{ name: p.dep.id, d: 0, lat: p.dep.lat, lon: p.dep.lon }], sp = p.spacingNm || 10, minLast = p.minLastLegNm == null ? 3 : p.minLastLegNm;
-    /* p.autoCps: [{d}] chosen by the app (e.g. moved onto landmarks); otherwise every spacingNm */
+    /* p.autoCps: [{d}] to place checkpoints yourself; otherwise every spacingNm */
     var autoD = [];
     if (p.autoCps && p.autoCps.length) p.autoCps.forEach(function (c) { if (c.d > 0 && c.d < total - 0.5) autoD.push(c.d); });
     else for (var dd = sp; dd < total - minLast + 1e-9; dd += sp) autoD.push(dd);

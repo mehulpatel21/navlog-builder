@@ -32,6 +32,7 @@ Every push and every scheduled run executes the acceptance tests before deployin
 
 | Build | Date | What shipped | Checks |
 | --- | --- | --- | --- |
+| 1.2 Fixes | 2026-12-12 | Checkpoints exactly every N NM again, each named after the landmark beside it; phone header no longer hidden under the status bar; tabs open at the top; leg cards before Print or share | 185 of 185 passed |
 | 1.1 Visual checkpoints | 2026-12-12 | Checkpoints placed on towns, river and highway crossings, lakes, airports and VORs; PDF fills airport frequencies, field elevation, sky, wind, altimeter and runway; frequencies on the Plan page | 184 of 184 passed |
 | 1.0 Release | 2026-12-11 | Install to home screen (manifest, icons), full offline use (app, airports, VORs, PDF tool, route weather, winds, terrain), save the sectional along a route, offline badge and status card, folded release log | 166 of 166 passed |
 | 0.5 Export | 2026-12-11 | Navlog PDF in the Century Air layout (all boxes, VOR, notes, totals, multi-page); fill the pilot's own copy of the form locally; blank practice copy; share sheet on phone | 152 of 152 passed |

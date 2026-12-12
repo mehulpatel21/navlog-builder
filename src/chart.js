@@ -186,33 +186,26 @@
     if (c.kind === 'lake' && c.over) return 'over ' + c.name;
     return c.name + (off < 0.3 ? ' (overhead)' : ' · ' + off.toFixed(1) + ' NM ' + side);
   }
-  /* Checkpoints about every `spacing` NM, placed on landmarks where possible.
-     Chooses the chain of points (landmarks, or plain distance marks scored 0) whose gaps stay between
-     half and one-and-a-half times the spacing and whose landmark scores add up highest.
-     Returns [{ d, label, kind }] (label null for a plain distance mark). */
-  function pickCheckpoints(total, spacing, cands, minLast) {
-    var ml = minLast == null ? 3 : minLast, lo = Math.max(2, spacing * 0.5), hi = spacing * 1.5, nodes = [];
-    if (total - ml < lo) return [];
-    cands.forEach(function (c) { if (c.d >= lo && c.d <= total - ml) nodes.push({ d: c.d, sc: (LM_W[c.kind] || 5) - 1.0 * Math.abs(c.xtk), c: c }); });
-    for (var f = Math.ceil(lo); f <= total - ml; f += 0.5) nodes.push({ d: f, sc: 0, c: null });
-    nodes.sort(function (a, b) { return a.d - b.d; });
-    var best = nodes.map(function () { return -1e9; }), from = nodes.map(function () { return -1; });
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      if (n.d >= lo && n.d <= hi) best[i] = n.sc - 0.25 * Math.abs(n.d - spacing);
-      for (var k = 0; k < i; k++) {
-        var g = n.d - nodes[k].d; if (g < lo || g > hi || best[k] <= -1e8) continue;
-        if (nodes[k].c && n.c && nodes[k].c.kind === n.c.kind && nodes[k].c.name === n.c.name) continue;
-        var v = best[k] + n.sc - 0.25 * Math.abs(g - spacing);
-        if (v > best[i]) { best[i] = v; from[i] = k; }
-      }
-    }
-    var end = -1, endV = -1e9;
-    for (var e = 0; e < nodes.length; e++) { var rest = total - nodes[e].d; if (rest >= ml - 1e-9 && rest <= hi && best[e] > endV) { endV = best[e]; end = e; } }
-    if (end < 0) return [];
-    var chain = []; for (var x = end; x >= 0; x = from[x]) chain.unshift(nodes[x]);
-    return chain.map(function (n) { return { d: n.d, label: n.c ? lmLabel(n.c) : null, kind: n.c ? n.c.kind : null }; });
+  /* Name each checkpoint (kept exactly where it is) after the best visible landmark near it.
+     cps: [{ d }] along-track positions. Returns one label (or null) per checkpoint, e.g.
+     "Sparta 2.3 NM R", "US 206 crossing 1.2 NM past", "Delaware River crossing (at checkpoint)". */
+  function labelCheckpoints(cps, cands, maxAlong, maxOff) {
+    var ma = maxAlong == null ? 3 : maxAlong, mo = maxOff == null ? 3 : maxOff, used = {};
+    return cps.map(function (cp) {
+      var best = null;
+      cands.forEach(function (c) {
+        var k = c.kind + c.name, dd = c.d - cp.d; if (used[k] || Math.abs(dd) > ma || Math.abs(c.xtk) > mo) return;
+        var sc = (LM_W[c.kind] || 5) - 1.0 * Math.abs(c.xtk) - 0.8 * Math.abs(dd);
+        if (!best || sc > best.sc) best = { c: c, sc: sc, dd: dd };
+      });
+      if (!best) return null;
+      used[best.c.kind + best.c.name] = 1;
+      var c = best.c, dd = best.dd, along = Math.abs(dd) < 0.5 ? '' : Math.abs(dd).toFixed(1) + ' NM ' + (dd > 0 ? 'past' : 'before'), off = Math.abs(c.xtk), side = c.xtk > 0 ? 'R' : 'L';
+      if (c.cross) return c.name + ' crossing ' + (along || '(at checkpoint)');
+      if (c.kind === 'lake' && c.over) return 'over ' + c.name + (along ? ', ' + along : '');
+      return c.name + ' ' + (off < 0.3 ? 'overhead' : off.toFixed(1) + ' NM ' + side) + (along ? ', ' + along : '');
+    });
   }
-  var api = { lmCells: lmCells, projector: projector, landmarkCandidates: landmarkCandidates, pickCheckpoints: pickCheckpoints, lmLabel: lmLabel, tileXY: tileXY, routeTiles: routeTiles, inPR: inPR, hav: hav, nearest: nearest, snap: snap, landmark: landmark, vorFix: vorFix, corridor: corridor, elevationUrls: elevationUrls, terrainProfile: terrainProfile, terrainCheck: terrainCheck, altAt: altAt, shortName: shortName };
+  var api = { labelCheckpoints: labelCheckpoints, lmCells: lmCells, projector: projector, landmarkCandidates: landmarkCandidates, lmLabel: lmLabel, tileXY: tileXY, routeTiles: routeTiles, inPR: inPR, hav: hav, nearest: nearest, snap: snap, landmark: landmark, vorFix: vorFix, corridor: corridor, elevationUrls: elevationUrls, terrainProfile: terrainProfile, terrainCheck: terrainCheck, altAt: altAt, shortName: shortName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NavChart = api;
 })(this);

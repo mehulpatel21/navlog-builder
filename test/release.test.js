@@ -16,7 +16,7 @@ check('Has a maskable icon for Android and a 180 px icon for iPhone', man.icons.
 /* 2. Built site */
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 check('Page links the manifest and home-screen icon', html.includes('rel="manifest"') && html.includes('rel="apple-touch-icon"'));
-check('Version shown is Build 1.1', html.includes('id="ver">Build 1.1<'));
+check('Version shown is Build 1.2', html.includes('id="ver">Build 1.2<'));
 check('No unfilled build placeholders', !/\/\*(WMM|ENGINE|WEATHER|CHART|TEACH|EXPORT|LEAFLET|LEAFLET_CSS)\*\//.test(html));
 const sw = fs.readFileSync(path.join(root, 'src/sw.js'), 'utf8');
 let swOk = true; try { new Function('self', 'caches', 'fetch', sw); } catch (e) { swOk = false; }

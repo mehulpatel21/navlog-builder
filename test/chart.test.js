@@ -88,19 +88,23 @@ const has = (kind, name, lo, hi) => candA.some(c => c.kind === kind && c.name ==
 check('KCDW to KAVP finds the big visual features on the line', has('interstate', 'I-287', 3, 7) && has('river', 'Delaware River', 32, 37) && has('highway', 'US 206', 22, 26) && has('town', 'Newton', 22, 26) && has('interstate', 'I-380', 59, 64),
   candA.filter(c => c.cross).map(c => c.name + ' ' + c.d.toFixed(1)).join(', '));
 check('Departure and destination airports are not used as landmarks', !candA.some(c => /KCDW|KAVP/.test(c.name)));
-const pickA = C.pickCheckpoints(RA.total, 10, candA, 3), gapsA = pickA.map((c, i) => c.d - (i ? pickA[i - 1].d : 0));
-check('Landmark checkpoints keep gaps between 5 and 15 NM with at least 3 NM to land', gapsA.every(g => g >= 5 - 1e-9 && g <= 15 + 1e-9) && RA.total - pickA[pickA.length - 1].d >= 3, gapsA.map(g => g.toFixed(1)).join(' '));
-check('Most KCDW to KAVP checkpoints sit on a landmark', pickA.filter(c => c.label).length >= Math.ceil(pickA.length * 0.7), pickA.map(c => c.label || '(mark)').join(' | '));
+/* Checkpoints stay exactly every 10 NM; each gets the best visible landmark beside it */
+const nlA = E.build(base('KCDW-KAVP')), autosA = nlA.points.filter(p => p.auto);
+check('Checkpoints are exactly every 10 NM along the course', autosA.every((p, i) => Math.abs(p.d - 10 * (i + 1)) < 1e-9) && autosA.length === Math.floor((nlA.totalNm - 3) / 10), autosA.map(p => p.d.toFixed(1)).join(', '));
+const labA = C.labelCheckpoints(autosA, candA);
+check('Most KCDW to KAVP checkpoints get a visible landmark beside them', labA.filter(Boolean).length >= Math.ceil(labA.length * 0.7), labA.map((l, i) => Math.round(autosA[i].d) + ': ' + (l || '-')).join(' | '));
+check('Landmark notes are within 3 NM of their checkpoint', autosA.every((p, i) => !labA[i] || candA.some(c => labA[i].startsWith(c.name) && Math.abs(c.d - p.d) <= 3 && Math.abs(c.xtk) <= 3)));
+const lmNames = labA.filter(Boolean).map(l => candA.filter(c => l.startsWith(c.name + ' ')).sort((a, b) => b.name.length - a.name.length)[0].name);
+check('A landmark is not used for two checkpoints', new Set(lmNames).size === lmNames.length, lmNames.join(', '));
+const synL = C.labelCheckpoints([{ d: 10 }, { d: 20 }], [{ kind: 'town', name: 'Smallville', d: 10.2, xtk: 1.5 }, { kind: 'interstate', name: 'I-99', d: 11.4, xtk: 0, cross: true }, { kind: 'town', name: 'Farville', d: 26, xtk: 0 }]);
+check('Labels say where the landmark is: side, distance, before or past', synL[0] === 'I-99 crossing 1.4 NM past' && synL[1] === null, JSON.stringify(synL));
+const synT = C.labelCheckpoints([{ d: 10 }], [{ kind: 'town', name: 'Smallville', d: 9.0, xtk: -1.2 }]);
+check('Town beside the line: "Smallville 1.2 NM L, 1.0 NM before"', synT[0] === 'Smallville 1.2 NM L, 1.0 NM before', synT[0]);
 for (const k of ['PANC-PAFA', 'TJSJ-TJPS']) {
   const R = E.makeRoute([{ lat: ref[k].dep[0], lon: ref[k].dep[1] }, { lat: ref[k].dst[0], lon: ref[k].dst[1] }]), cand = C.landmarkCandidates(R, cellsFor(R), APT, NAV, k.split('-'));
-  const pk = C.pickCheckpoints(R.total, 10, cand, 3), g = pk.map((c, i) => c.d - (i ? pk[i - 1].d : 0));
-  check(`${k} landmark checkpoints are spaced and labelled`, g.every(x => x >= 5 - 1e-9 && x <= 15 + 1e-9) && pk.some(c => c.label), `${pk.filter(c => c.label).length} of ${pk.length} on landmarks`);
+  const nl = E.build(base(k)), au = nl.points.filter(p => p.auto), lb = C.labelCheckpoints(au, cand);
+  check(`${k}: checkpoints every 10 NM, landmarks noted where there are any`, au.every((p, i) => Math.abs(p.d - 10 * (i + 1)) < 1e-9) && lb.some(Boolean), `${lb.filter(Boolean).length} of ${au.length} with a landmark`);
 }
-const syn = C.pickCheckpoints(30, 10, [{ kind: 'town', name: 'Smallville', d: 10, xtk: 1 }, { kind: 'interstate', name: 'I-99', d: 9.5, xtk: 0, cross: true }, { kind: 'strip', name: 'X1 Farm Strip', d: 20, xtk: 0 }], 3);
-check('A highway on the line beats a town a mile off; plain marks fill gaps', syn.length >= 2 && syn[0].label === 'I-99 crossing', syn.map(c => c.d + ' ' + (c.label || 'mark')).join(', '));
-check('Short hops get no extra checkpoints', C.pickCheckpoints(7, 10, [], 3).length === 0);
-const nlA = E.build(base('KCDW-KAVP', { autoCps: pickA }));
-check('The navlog uses the landmark checkpoints exactly', pickA.every(c => nlA.points.some(p => p.auto && Math.abs(p.d - c.d) < 1e-9)) && Math.abs(nlA.legs.reduce((a, l) => a + l.distNm, 0) - nlA.totalNm) < 0.02 && new Set(nlA.points.map(p => p.name)).size === nlA.points.length);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

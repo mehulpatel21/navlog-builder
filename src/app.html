@@ -25,8 +25,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-se
 .mono,.num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
 h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-header.top{background:var(--navy);color:#F7F5EE;position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
-body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:21}
+header.top{background:var(--navy);color:#F7F5EE;position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:20}
 .bar{display:flex;align-items:center;gap:12px 24px;padding-block:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font:700 19px 'Space Grotesk',sans-serif}
 .ver{font:600 12px Inter,sans-serif;padding:3px 9px;border-radius:999px;background:#2A3E62;color:#DCE4F2}
@@ -186,7 +185,7 @@ main{padding-bottom:150px}
 </style>
 
 <header class="top"><div class="wrap bar">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 1.1</span><span class="ver" id="offChip" style="background:#7A4F00;color:#FFF4DB" hidden>Offline</span></div>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 1.2</span><span class="ver" id="offChip" style="background:#7A4F00;color:#FFF4DB" hidden>Offline</span></div>
 <nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="weather">Weather</button><button data-v="navlog">Navlog</button><button data-v="learn">Learn</button><button data-v="settings">Aircraft settings</button></nav>
 </div></header>
 
@@ -203,7 +202,7 @@ main{padding-bottom:150px}
 <label class="f" for="time">Departs (local)<input id="time" type="time"></label>
 <label class="f" for="alt">Cruise ft<input id="alt" type="number" inputmode="numeric" step="500" min="2000" max="12500"></label>
 </div>
-<label class="f" for="spacing">Checkpoints about every<select id="spacing"><option value="5">5 NM</option><option value="10">10 NM</option><option value="15">15 NM</option><option value="20">20 NM</option></select></label>
+<label class="f" for="spacing">Checkpoint every<select id="spacing"><option value="5">5 NM</option><option value="10">10 NM</option><option value="15">15 NM</option><option value="20">20 NM</option></select></label>
 <label class="check"><input type="checkbox" id="holdOn">Hold a lower altitude first (e.g. under a Class B shelf)</label>
 <div class="row2" id="holdRow"><label class="f" for="holdAlt">At or below (ft)<input id="holdAlt" type="number" inputmode="numeric" step="100"></label><label class="f" for="holdNm">Until (NM from start)<input id="holdNm" type="number" inputmode="decimal" step="0.5"></label></div>
 </div>
@@ -259,14 +258,14 @@ main{padding-bottom:150px}
 <div class="seg" role="group" aria-label="View"><button id="vCards" aria-pressed="true">Leg cards</button><button id="vTable" aria-pressed="false">Full table</button></div>
 </div>
 <div class="kpis" id="nlKpis"></div>
+<p class="hint">Tap any number to see how to work it out with an E6B, plotter and sectional. Tap a checkpoint name to rename it.</p>
+<div id="nlBody"></div>
+<div class="stack" id="nlMsgs"></div>
 <div class="card stack" id="expCard">
 <div class="row"><h2 style="margin:0">Print or share</h2><span class="hint" id="expForm"></span></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="exPdf">Navlog PDF</button><button class="btn ghost" type="button" id="exBlank">Blank practice copy</button><button class="btn ghost" type="button" id="exForm">Use my Century Air form</button><input type="file" id="exFile" accept="application/pdf,.pdf" hidden></div>
 <p class="hint" id="expNote">Landscape, the same boxes as the Century Air navlog, 10 legs a page. On a phone it opens the share sheet so you can save, print or send it.</p>
 </div>
-<p class="hint">Tap any number to see how to work it out with an E6B, plotter and sectional. Tap a checkpoint name to rename it.</p>
-<div id="nlBody"></div>
-<div class="stack" id="nlMsgs"></div>
 </div>
 </section>
 
@@ -355,7 +354,8 @@ const RELEASES = [
   { v: 'Build 0.3 · Real chart', date: 'Dec 11, 2026', status: 'done', items: ['The live FAA VFR sectional with your route, checkpoints and turn points drawn on it (Puerto Rico uses the FAA terminal area chart, which is the FAA chart that covers it)', 'Tap the chart to add a checkpoint: within 2 NM of course it is placed on the course line and noted as left or right of it', 'Farther away, fly over it: the route bends there and every leg, heading and altitude-rule check follows the new path', 'Taps snap to the nearest airport or VOR; automatic checkpoints are named after a nearby airport or VOR when one is within 3 NM', 'VOR cross-check for every checkpoint: nearest VOR, frequency, radial and distance', 'Terrain along the course and 2 NM either side, drawn under the flight profile, with a warning under 1,000 ft clearance and terrain used in altitude suggestions', 'Chart tab on the phone; the chart sits on the Plan page on a computer'], checks: '120 of 120 passed', notes: '42 new checks on three routes (KCDW to KAVP, PANC to PAFA, TJSJ to TJPS) against WGS-84 reference values: tapped and turn-route checkpoints land within 0.0001 NM of their computed positions (target 0.5 NM), off-course distances within 0.001 NM, plus snapping, VOR radials and terrain clearance. The 78 earlier checks still pass, and a route with no turn points gives exactly the Build 0.2 navlog. Terrain is a 90 m elevation model and leaves out towers and other obstacles. The VOR list comes from OurAirports and may include VORs since decommissioned, so confirm on the sectional.' },
   { v: 'Build 0.4 · Teach', date: 'Dec 11, 2026', status: 'done', items: ['Tap any number on the navlog (cards or table) to see how to work it out by hand with your own numbers', 'Steps for the metal E6B wind side and calculator side, the plotter, the sectional, the POH and the compass card, plus a quick mental check', 'Pictures of the E6B wind face with your grommet and wind dot, and of the calculator scales for time and fuel', 'Learn: five short lessons (course and distance, wind triangle, true to compass heading, time-speed-distance-fuel, picking an altitude)', 'Practice: endless numbered problems, graded to ±2°, ±2 kt, ±0:30 and ±0.2 gal, with a running score and a Show me how button', 'Learn tab on phone and computer'], checks: '137 of 137 passed', notes: '17 new checks: every one of 18 boxes on every leg has steps whose answer matches the navlog; the true-magnetic-compass chain holds on every leg; the E6B wind-dot method matches the wind-triangle formula in 96 cases to 1e-14 kt; both paper navlogs are reproduced by the hand method (WCA within 1° on all 13 legs, GS within 1 kt on cruise legs); the mental drift check stays within 3°; 500 practice problems are solvable and grading handles tolerances, blanks, mm:ss and headings across north.' },
   { v: 'Build 0.5 · Export', date: 'Dec 11, 2026', status: 'done', items: ['Navlog PDF in the Century Air form’s layout: every box filled, checkpoints with VOR ident and frequency, departure and destination, log time, totals and four lines of notes (altitude rule, weather, terrain and top of descent, fuel)', 'Use my Century Air form: pick your copy of the form once and navlogs print right on it; it stays on your device and is never uploaded', 'Blank practice copy of the form', 'Long routes continue onto more pages, 10 legs each', 'On a phone the PDF opens in the share sheet (save, print, AirDrop, email); on a computer it downloads'], checks: '152 of 152 passed', notes: '15 new checks: every box on the form matches the navlog, taxi fuel goes on the first leg, page breaks every 10 legs with the checkpoint carried over and totals on the last page, symbols the PDF fonts cannot print are swapped, the PDF is the form’s exact page size, a form is recognised by its field names and other PDFs are refused, and filling your form removes its empty fill-in boxes. Checked by eye on the real Century Air form: the numbers sit in their boxes. Your form file is not in the public app, because it belongs to Century Air.' },
-  { v: 'Build 1.1 · Visual checkpoints and airport info', date: 'Dec 12, 2026', status: 'done', items: ['Checkpoints now sit on things you can see: towns, river and highway crossings, lakes, airports and VORs, about every 10 NM (or your setting), with how far left or right of course they are', 'Navlog PDF fills the Airport Information boxes for departure and destination: ATIS (or AWOS/ASOS), Ground, Tower, Departure, CTAF, FSS, UNICOM and field elevation', 'PDF header: sky and wind from the departure forecast, altimeter from the latest METAR, and the runway most into the wind', 'Tower and ATIS frequencies under the airports on the Plan page', 'Checkpoint names wrap neatly in the PDF'], checks: '184 of 184 passed', notes: '18 new checks. Landmark checkpoints keep 5 to 15 NM between them and at least 3 NM before landing; on KCDW to KAVP they find I-287, US 206, the Delaware River and I-380 at the right distances. Frequencies are checked to land in their boxes on the form. Sources: towns of 1,000+ people (GeoNames), Natural Earth rivers, lakes and highways (the river and highway lines are simplified, so a crossing can be up to about a mile off), OurAirports frequencies and runways (confirm frequencies in the Chart Supplement). Small lakes and towers are not in the data yet.' },
+  { v: 'Build 1.2 · Fixes', date: 'Dec 12, 2026', status: 'done', items: ['Checkpoints are back to exactly every 10 NM (or your setting). Build 1.1 moved them onto landmarks; now they stay put and each one names the visible landmark beside it, e.g. "20 NM · Lake Mohawk 1.1 NM R, 0.8 NM before"', 'Phone: the top of the screen is no longer hidden under the status bar when the app is installed, and every tab opens scrolled to the top', 'Phone Navlog: the leg cards come first, Print or share below them'], checks: '185 of 185 passed', notes: 'New checks confirm checkpoints sit exactly at 10, 20, 30 NM on all three test routes, every landmark note is within 3 NM of its checkpoint, no landmark is used twice, and the wording gives side, distance and before or past. Phone pass on every tab at iPhone size: no content wider than the screen and no script errors.' },
+  { v: 'Build 1.1 · Visual checkpoints and airport info', date: 'Dec 12, 2026', status: 'done', items: ['Checkpoints placed on things you can see (replaced in 1.2: checkpoints stay every 10 NM and name the landmark beside them)', 'Navlog PDF fills the Airport Information boxes for departure and destination: ATIS (or AWOS/ASOS), Ground, Tower, Departure, CTAF, FSS, UNICOM and field elevation', 'PDF header: sky and wind from the departure forecast, altimeter from the latest METAR, and the runway most into the wind', 'Tower and ATIS frequencies under the airports on the Plan page', 'Checkpoint names wrap neatly in the PDF'], checks: '184 of 184 passed', notes: '18 new checks. Landmark checkpoints keep 5 to 15 NM between them and at least 3 NM before landing; on KCDW to KAVP they find I-287, US 206, the Delaware River and I-380 at the right distances. Frequencies are checked to land in their boxes on the form. Sources: towns of 1,000+ people (GeoNames), Natural Earth rivers, lakes and highways (the river and highway lines are simplified, so a crossing can be up to about a mile off), OurAirports frequencies and runways (confirm frequencies in the Chart Supplement). Small lakes and towers are not in the data yet.' },
   { v: 'Build 1.0 · Release', date: 'Dec 11, 2026', status: 'done', items: ['Install to your home screen: app icon, opens full screen like an app (Android install button; iPhone and iPad via Share, Add to Home Screen)', 'Works with no signal: the app, 16,807 airports, VORs, the PDF tool, your route’s weather, winds and terrain are kept on the phone', 'Save chart for this route: stores the sectional along your course for the cockpit, with progress; tiles you have viewed are kept too', 'Offline badge in the header, and an Offline and install card showing what is saved', 'Release log: newest build open, earlier builds folded'], checks: '166 of 166 passed', notes: '14 new checks: manifest and icon sizes, the built page links them and shows Build 1.0, the service worker compiles and every file it saves exists, chart tiles survive app updates, and a saved chart covers every mile of KCDW to KAVP, PANC to PAFA and TJSJ to TJPS at every zoom (Puerto Rico from the terminal area chart). Tested end to end in a phone browser: saved the KCDW to KAVP chart (147 tiles), went offline, reloaded, and the plan, navlog and chart all worked.' }
 ];
 const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, pins: {}, view: 'cards', windMode: 'live', alerts: true, tafSeen: {} };
@@ -529,17 +529,18 @@ function run() {
   const [hh, mi] = (S.time || '12:00').split(':').map(Number), cr = +S.alt || 4500;
   const wd = +S.wdir || 0, ws = +S.wspd || 0, wt = isFinite(S.wtmp) ? +S.wtmp : E.isaTemp(cr);
   const P = PINS(), RT = E.makeRoute(routeNodes());
-  const lmOk = LMR && LMR.key === geoKey(), picks = lmOk ? NC.pickCheckpoints(RT.total, +S.spacing || 10, LMR.cands, 3) : null;
+  const lmOk = LMR && LMR.key === geoKey();
   if (!lmOk) loadLandmarks();
   const marks = P.marks.map(m => { const q = RT.project(m.lat, m.lon); return { d: q.d, name: m.name, note: Math.abs(q.xtk) < 0.05 ? 'on course' : Math.abs(q.xtk).toFixed(1) + ' NM ' + (q.xtk > 0 ? 'R' : 'L') }; });
-  NL = E.build({ via: P.via, extraPoints: marks, autoCps: picks && picks.length ? picks : null, dep: { id: DEP.id, lat: DEP.lat, lon: DEP.lon, elev: DEP.elev }, dest: { id: DST.id, lat: DST.lat, lon: DST.lon, elev: DST.elev }, cruiseAlt: cr, spacingNm: +S.spacing,
+  NL = E.build({ via: P.via, extraPoints: marks, dep: { id: DEP.id, lat: DEP.lat, lon: DEP.lon, elev: DEP.elev }, dest: { id: DST.id, lat: DST.lat, lon: DST.lon, elev: DST.elev }, cruiseAlt: cr, spacingNm: +S.spacing,
     hold: S.holdOn && S.holdAlt ? { alt: +S.holdAlt, untilNm: +S.holdNm || 0 } : null, rpm: +S.rpm, fobGal: +S.fob, taxiGal: +S.taxi, reserveMin: +S.reserve, depClockMin: hh * 60 + mi, decimalYear: year,
     winds: liveWinds() ? (lat, lon, a, clock) => WIND.sampler(lat, lon, a, WIND.t0 + (clock - (hh * 60 + mi)) * 60000) : (lat, lon, a) => ({ dir: wd, spd: ws, oat: wt + 1.98 * (cr - a) / 1000 }), wmm, deviation, descentFpm: +S.descent || 500, patternAgl: +S.pattern || 1000 });
   NL.warnings.forEach(w => msgs.push({ bad: true, t: w }));
   if (S.windMode !== 'manual' && !liveWinds()) loadWinds();
   /* landmarks, VOR cross-checks, terrain */
   AUTO = {};
-  if (picks) (NL.points || []).forEach(c => { if (!c.auto) return; const pk = picks.find(x => Math.abs(x.d - c.d) < 1e-6); if (pk && pk.label) AUTO[c.name] = pk.label; });
+  /* checkpoints stay exactly every N NM; each is named after the visible landmark beside it */
+  if (lmOk) { const autos = (NL.points || []).filter(c => c.auto), labs = NC.labelCheckpoints(autos, LMR.cands); autos.forEach((c, i) => { AUTO[c.name] = Math.round(c.d) + ' NM · ' + (labs[i] || 'no landmark close by'); }); }
   if (APTS.length) (NL.points || []).forEach(c => { if (!c.auto || AUTO[c.name]) return; const lm = NC.landmark(c.lat, c.lon, APTS, NAV, 3, [DEP.id, DST.id, DEP.ident, DST.ident, DEP.local, DST.local]); if (lm) { const q = NL.route.project(lm.lat, lm.lon); AUTO[c.name] = lm.name + ' · ' + (Math.abs(q.xtk) < 0.05 ? 'on course' : Math.abs(q.xtk).toFixed(1) + ' NM ' + (q.xtk > 0 ? 'R' : 'L')); } });
   if (NAV.length) NL.legs.forEach(l => { l.vor = NC.vorFix(l.lat, l.lon, NAV, 40, E.inverse, (a, o) => wmm(a, o, 0, year)); });
   NL.terrain = null;
@@ -885,12 +886,14 @@ const DESK = window.matchMedia('(min-width:900px)');
 function placeMap() { const slot = $(DESK.matches ? 'slotDesk' : 'slotPhone'); if ($('mapCard').parentNode !== slot) slot.appendChild($('mapCard')); if (MAP) setTimeout(() => { MAP.invalidateSize(); if (!MOVED) fitRoute(); }, 50); }
 function show(v) {
   if (v === 'chart' && DESK.matches) v = 'plan';
+  const changed = $('v-' + v).hidden;
   ['plan', 'chart', 'weather', 'navlog', 'learn', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
   if (v === 'learn') renderLearn();
   if (v === 'settings') renderOffline();
   if (v === 'navlog') loadPdfLib().catch(() => {});
   if (v === 'chart' || v === 'plan') placeMap();
   document.querySelectorAll('[data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (changed) window.scrollTo(0, 0);
   if (v === 'plan') drawProfile();
   try { history.replaceState(null, '', '#' + v); } catch (e) {}
   window.scrollTo(0, 0);
@@ -932,7 +935,7 @@ async function renderOffline() {
     : '<p style="margin:0">On Android: open the browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>. On a computer, use the install icon in Chrome or Edge’s address bar.</p>';
   const ib = $('doInstall'); if (ib) ib.addEventListener('click', async () => { DEFER.prompt(); try { await DEFER.userChoice; } catch (e) {} DEFER = null; renderOffline(); });
   const sw = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
-  const apt = await hasCached('navlog-1.1', 'airports.json'), tiles = await cacheCount('navlog-tiles'), wx = lsGet('nb-wx-route'), wind = lsGet('nb-wind'), terr = lsGet('nb-terr');
+  const apt = await hasCached('navlog-1.2', 'airports.json'), tiles = await cacheCount('navlog-tiles'), wx = lsGet('nb-wx-route'), wind = lsGet('nb-wind'), terr = lsGet('nb-terr');
   const item = (ok, t, sub) => `<div class="prow"><span style="font-size:18px;color:var(${ok ? '--good' : '--soft'})">${ok ? '✓' : '○'}</span><div>${esc(t)}<small>${esc(sub)}</small></div><span></span></div>`;
   $('offList').innerHTML = [
     item(!!sw, 'App saved on this device', sw ? 'Opens with no signal' : 'Open the app once online to save it'),
