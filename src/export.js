@@ -8,6 +8,10 @@
   var CP = [[422, 411, 484, 440], [422, 378, 484, 406], [423, 344, 484, 373], [423, 310, 485, 339], [423, 277, 484, 306], [423, 244, 484, 273], [422, 211, 484, 240], [422, 178, 484, 207], [422, 144, 484, 172], [422, 111, 484, 139], [422, 78, 484, 107]];
   var VOR = [[427, 441], [409, 425], [392, 408], [376, 391], [359, 374], [342, 357], [326, 340], [309, 323], [292, 307], [275, 290], [258, 273], [242, 257], [226, 240], [210, 225], [193, 209], [177, 192], [159, 176], [144, 158], [127, 142], [111, 126], [94, 109], [77, 93]];
   var APT = { dep: { name: [754, 427, 823, 443], elev: [790, 292, 823, 308] }, dst: { name: [755, 260, 823, 274], elev: [789, 127, 823, 143] }, logTime: [755, 93, 823, 110] };
+  /* Airport information value boxes, top to bottom: ATIS, Ground, Tower, Departure, CTAF, FSS, UNICOM (Field Elev is APT.*.elev) */
+  var FREQ_KEYS = ['ATIS', 'GND', 'TWR', 'DEP', 'CTAF', 'FSS', 'UNIC'];
+  var FREQ_DEP = [[790, 410, 823, 425], [790, 393, 823, 408], [790, 376, 823, 392], [790, 359, 823, 375], [790, 342, 823, 357], [790, 326, 823, 341], [790, 309, 823, 323]];
+  var FREQ_DST = [[789, 242, 823, 257], [789, 225, 823, 241], [789, 210, 823, 225], [789, 194, 823, 209], [789, 177, 823, 191], [789, 159, 823, 175], [789, 144, 823, 158]];
   var HEAD = { atis: [489, 537, 553, 558], sky: [622, 537, 687, 558], wind: [754, 537, 823, 558], alt: [489, 516, 553, 536], appr: [622, 516, 687, 536], rwy: [754, 516, 823, 536] };
   var NOTES = [[54, 59, 823, 75], [24, 44, 823, 59], [24, 28, 823, 42], [24, 13, 823, 26]];
   var TOT = { dist: [588, 77, 619, 92], ete: [655, 78, 686, 93], fuel: [722, 78, 753, 93] };
@@ -20,8 +24,23 @@
   function clean(s) {
     return String(s == null ? '' : s).replace(/↑/g, '').replace(/[→⟶]/g, '>').replace(/[−–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/[^\x20-\x7E\xA0-\xFF\n]/g, '?');
   }
+  function shortApt(n) { return String(n || '').replace(/\bInternational\b/g, 'Intl').replace(/\bRegional\b/g, 'Rgnl').replace(/\bMunicipal\b/g, 'Muni').replace(/\s+Airport$/, ''); }
+  /* Runway end most into the wind (true headings, true wind); calm or no wind: the longest runway */
+  function bestRunway(rwys, wdir, wspd) {
+    if (!rwys || !rwys.length) return null;
+    var ends = [];
+    rwys.forEach(function (r) { ends.push({ id: r[0], hdg: r[2], len: r[3] }); ends.push({ id: r[1], hdg: (r[2] + 180) % 360, len: r[3] }); });
+    if (wdir == null || !wspd) { var L = ends.reduce(function (a, b) { return b.len > a.len ? b : a; }); return { id: L.id, head: 0, cross: 0, calm: true }; }
+    var best = null;
+    ends.forEach(function (e) {
+      var a = (wdir - e.hdg) * Math.PI / 180, head = wspd * Math.cos(a), cross = Math.abs(wspd * Math.sin(a));
+      if (!best || head > best.head + 0.5 || (Math.abs(head - best.head) <= 0.5 && e.len > best.len)) best = { id: e.id, head: head, cross: cross, len: e.len };
+    });
+    return { id: best.id, head: Math.round(best.head), cross: Math.round(best.cross) };
+  }
   function wrap(text, maxChars, maxLines) {
-    var words = clean(text).split(/\s+/), lines = [], cur = '';
+    /* keep '2.3 NM R' together and drop the separator dot at a line break */
+    var words = clean(text).replace(/ · /g, ' ').replace(/(\d+(?:\.\d)?) NM ([LR])\b/g, '$1\u00a0NM\u00a0$2').split(/ +/), lines = [], cur = '';
     words.forEach(function (w) { if (!w) return; if ((cur + ' ' + w).trim().length <= maxChars) cur = (cur + ' ' + w).trim(); else { if (cur) lines.push(cur); cur = w; } });
     if (cur) lines.push(cur);
     if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/.{0,2}$/, '..'); }
@@ -44,7 +63,7 @@
             dist: l.distNm.toFixed(1), rem: l.remNm.toFixed(1), gs: String(Math.round(l.gs)), ete: mmss(l.eteMin), eta: clk(l.etaClock),
             used: (l.legGal + (first + k === 0 ? (+ctx.taxi || 0) : 0)).toFixed(1), fuelRem: l.fuelRem.toFixed(1) };
         }),
-        cps: cps.map(function (c) { return wrap(c, 15, 3); }),
+        cps: cps.map(function (c) { return wrap(c, 16, 3); }),
         vors: vors.map(function (v) { return v ? { id: v.id, freq: v.freq.toFixed(2) } : null; }),
         last: p === Math.ceil(legs.length / LEGS_PER_PAGE) - 1
       });
@@ -122,8 +141,13 @@
       put(r.ete, [655, ym, 685, y1], 7); put(r.eta, [688, ym, 719, y1], 7); put(r.used, [722, ym, 752, y1], 7); put(r.fuelRem, [722, y0, 752, ym], 7);
     });
     pg.cps.forEach(function (c, k) { put(c, CP[k], 6, false, 'l'); var v = pg.vors[k]; if (v) { put(v.id, [488, VOR[2 * k][0], 519, VOR[2 * k][1]], 6); put(v.freq, [488, VOR[2 * k + 1][0], 519, VOR[2 * k + 1][1]], 6); } });
-    put(ctx.dep.id + ' ' + ctx.dep.name, APT.dep.name, 6.5, true); put(String(ctx.dep.elev), APT.dep.elev, 6.5);
-    put(ctx.dst.id + ' ' + ctx.dst.name, APT.dst.name, 6, true); put(String(ctx.dst.elev), APT.dst.elev, 6.5);
+    put(ctx.dep.id + ' ' + shortApt(ctx.dep.name), APT.dep.name, 6.5, true); put(String(ctx.dep.elev), APT.dep.elev, 6.5);
+    put(ctx.dst.id + ' ' + shortApt(ctx.dst.name), APT.dst.name, 6.5, true); put(String(ctx.dst.elev), APT.dst.elev, 6.5);
+    FREQ_KEYS.forEach(function (k, i) {
+      if (ctx.dep.freq && ctx.dep.freq[k]) put(ctx.dep.freq[k], FREQ_DEP[i], 6.2);
+      if (ctx.dst.freq && ctx.dst.freq[k]) put(ctx.dst.freq[k], FREQ_DST[i], 6.2);
+    });
+    if (ctx.header) { put(ctx.header.alt, HEAD.alt, 6.5); put(ctx.header.rwy, HEAD.rwy, 6.2); }
     put('T/O ' + clk(ctx.depClock) + (ctx.tz ? ' ' + ctx.tz : ''), APT.logTime, 6);
     if (ctx.header) { put(ctx.header.sky, HEAD.sky, 6); put(ctx.header.wind, HEAD.wind, 6.5); }
     if (pg.last) { put(ctx.totals.dist, TOT.dist, 7, true); put(ctx.totals.ete, TOT.ete, 7, true); put(ctx.totals.fuel, TOT.fuel, 7, true); }
@@ -164,6 +188,6 @@
     } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
   }
 
-  var api = { PAGE: PAGE, ROWS: ROWS, CP: CP, VOR: VOR, LEGS_PER_PAGE: LEGS_PER_PAGE, pages: pages, build: build, checkForm: checkForm, clean: clean, wrap: wrap };
+  var api = { fill: fill, bestRunway: bestRunway, shortApt: shortApt, FREQ_KEYS: FREQ_KEYS, PAGE: PAGE, ROWS: ROWS, CP: CP, VOR: VOR, LEGS_PER_PAGE: LEGS_PER_PAGE, pages: pages, build: build, checkForm: checkForm, clean: clean, wrap: wrap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NavExport = api;
 })(this);

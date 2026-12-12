@@ -227,12 +227,18 @@
     var R = makeRoute(nodes), total = R.total;
     out.totalNm = total; out.tcStart = R.segs[0].az; out.route = R;
     var pts = [{ name: p.dep.id, d: 0, lat: p.dep.lat, lon: p.dep.lon }], sp = p.spacingNm || 10, minLast = p.minLastLegNm == null ? 3 : p.minLastLegNm;
-    for (var dd = sp; dd < total - minLast + 1e-9; dd += sp) {
-      var q = R.at(dd); pts.push({ name: 'CP' + Math.round(dd), d: dd, lat: q.lat, lon: q.lon });
-    }
+    /* p.autoCps: [{d}] chosen by the app (e.g. moved onto landmarks); otherwise every spacingNm */
+    var autoD = [];
+    if (p.autoCps && p.autoCps.length) p.autoCps.forEach(function (c) { if (c.d > 0 && c.d < total - 0.5) autoD.push(c.d); });
+    else for (var dd = sp; dd < total - minLast + 1e-9; dd += sp) autoD.push(dd);
+    var usedNames = {};
+    autoD.sort(function (a, b) { return a - b; }).forEach(function (d) {
+      var nm = 'CP' + Math.round(d); while (usedNames[nm]) nm += "'"; usedNames[nm] = 1;
+      var q = R.at(d); pts.push({ name: nm, d: d, lat: q.lat, lon: q.lon, auto: true });
+    });
     R.segs.slice(1).forEach(function (g) {
       /* a turn point replaces any auto checkpoint within 2 NM of it */
-      pts = pts.filter(function (c) { return !(Math.abs(c.d - g.d0) < 2 && /^CP\d+$/.test(c.name)); });
+      pts = pts.filter(function (c) { return !(Math.abs(c.d - g.d0) < 2 && /^CP\d+'*$/.test(c.name)); });
       pts.push({ name: g.a.name, d: g.d0, lat: g.a.lat, lon: g.a.lon, custom: true, turn: true });
     });
     (p.extraPoints || []).forEach(function (e) { if (e.d > 0 && e.d < total) { var q2 = R.at(e.d); pts.push({ name: e.name, d: e.d, lat: q2.lat, lon: q2.lon, custom: true, note: e.note }); } });
@@ -285,7 +291,7 @@
       clock = startClock + legMin; fuelUsed += legGal;
       var th = tc + show.tri.wca, mh = norm360(th - varE), dev = p.deviation ? p.deviation(mh) : 0;
       out.legs.push({
-        from: A0.name, to: A1.name, custom: !!A1.custom, turn: !!A1.turn, note: A1.note, distNm: li.nm, remNm: total - A1.d, tc: tc, alt: show.alt, altLabel: climbed ? (show.climb ? '↑' : '') + Math.round(show.alt) : String(Math.round(show.alt)),
+        from: A0.name, to: A1.name, custom: !!A1.custom, auto: !!A1.auto, turn: !!A1.turn, note: A1.note, distNm: li.nm, remNm: total - A1.d, tc: tc, alt: show.alt, altLabel: climbed ? (show.climb ? '↑' : '') + Math.round(show.alt) : String(Math.round(show.alt)),
         climbs: climbed, windDir: show.w.dir, windSpd: show.w.spd, oat: show.w.oat, tas: show.tas, wca: show.tri.wca, th: norm360(th),
         varE: varE, va: -varE, mh: mh, dev: dev, ch: norm360(mh + dev), gs: li.nm / legMin * 60, eteMin: legMin, etaClock: clock,
         legGal: legGal, gph: show.gph || null, fuelUsed: fuelUsed, fuelRem: (p.fobGal == null ? ac.usableGal : p.fobGal) - fuelUsed, lat: A1.lat, lon: A1.lon

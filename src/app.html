@@ -1,5 +1,5 @@
 <title>Navlog Builder</title>
-<meta name="claude:search" content="A phone-first VFR navigation log builder that also teaches the E6B and plotter method, for airports in the lower 48 states, Alaska and Puerto Rico. Pick two airports, set altitude, winds and aircraft, and it computes every leg: true course, wind correction, headings, magnetic variation, groundspeed, times and fuel, with a flight profile drawing. Shows the route on the real FAA sectional, where you tap to add checkpoints or turn points, with terrain along the course. Includes aircraft settings, a compass deviation card and a release log. Similar to a flight planner or E6B navlog worksheet.">
+<meta name="claude:search" content="A phone-first VFR navigation log builder with landmark checkpoints and airport frequencies that also teaches the E6B and plotter method, for airports in the lower 48 states, Alaska and Puerto Rico. Pick two airports, set altitude, winds and aircraft, and it computes every leg: true course, wind correction, headings, magnetic variation, groundspeed, times and fuel, with a flight profile drawing. Shows the route on the real FAA sectional, where you tap to add checkpoints or turn points, with terrain along the course. Includes aircraft settings, a compass deviation card and a release log. Similar to a flight planner or E6B navlog worksheet.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -186,7 +186,7 @@ main{padding-bottom:150px}
 </style>
 
 <header class="top"><div class="wrap bar">
-<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 1.0</span><span class="ver" id="offChip" style="background:#7A4F00;color:#FFF4DB" hidden>Offline</span></div>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#E7A3CB" stroke-width="2"/><path d="M15 5 L18 15 L15 25 L12 15 Z" fill="#F7F5EE"/></svg>Navlog Builder <span class="ver" id="ver">Build 1.1</span><span class="ver" id="offChip" style="background:#7A4F00;color:#FFF4DB" hidden>Offline</span></div>
 <nav class="tabs" aria-label="Sections"><button data-v="plan" aria-current="page">Plan</button><button data-v="weather">Weather</button><button data-v="navlog">Navlog</button><button data-v="learn">Learn</button><button data-v="settings">Aircraft settings</button></nav>
 </div></header>
 
@@ -203,7 +203,7 @@ main{padding-bottom:150px}
 <label class="f" for="time">Departs (local)<input id="time" type="time"></label>
 <label class="f" for="alt">Cruise ft<input id="alt" type="number" inputmode="numeric" step="500" min="2000" max="12500"></label>
 </div>
-<label class="f" for="spacing">Checkpoint every<select id="spacing"><option value="5">5 NM</option><option value="10">10 NM</option><option value="15">15 NM</option><option value="20">20 NM</option></select></label>
+<label class="f" for="spacing">Checkpoints about every<select id="spacing"><option value="5">5 NM</option><option value="10">10 NM</option><option value="15">15 NM</option><option value="20">20 NM</option></select></label>
 <label class="check"><input type="checkbox" id="holdOn">Hold a lower altitude first (e.g. under a Class B shelf)</label>
 <div class="row2" id="holdRow"><label class="f" for="holdAlt">At or below (ft)<input id="holdAlt" type="number" inputmode="numeric" step="100"></label><label class="f" for="holdNm">Until (NM from start)<input id="holdNm" type="number" inputmode="decimal" step="0.5"></label></div>
 </div>
@@ -355,6 +355,7 @@ const RELEASES = [
   { v: 'Build 0.3 · Real chart', date: 'Dec 11, 2026', status: 'done', items: ['The live FAA VFR sectional with your route, checkpoints and turn points drawn on it (Puerto Rico uses the FAA terminal area chart, which is the FAA chart that covers it)', 'Tap the chart to add a checkpoint: within 2 NM of course it is placed on the course line and noted as left or right of it', 'Farther away, fly over it: the route bends there and every leg, heading and altitude-rule check follows the new path', 'Taps snap to the nearest airport or VOR; automatic checkpoints are named after a nearby airport or VOR when one is within 3 NM', 'VOR cross-check for every checkpoint: nearest VOR, frequency, radial and distance', 'Terrain along the course and 2 NM either side, drawn under the flight profile, with a warning under 1,000 ft clearance and terrain used in altitude suggestions', 'Chart tab on the phone; the chart sits on the Plan page on a computer'], checks: '120 of 120 passed', notes: '42 new checks on three routes (KCDW to KAVP, PANC to PAFA, TJSJ to TJPS) against WGS-84 reference values: tapped and turn-route checkpoints land within 0.0001 NM of their computed positions (target 0.5 NM), off-course distances within 0.001 NM, plus snapping, VOR radials and terrain clearance. The 78 earlier checks still pass, and a route with no turn points gives exactly the Build 0.2 navlog. Terrain is a 90 m elevation model and leaves out towers and other obstacles. The VOR list comes from OurAirports and may include VORs since decommissioned, so confirm on the sectional.' },
   { v: 'Build 0.4 · Teach', date: 'Dec 11, 2026', status: 'done', items: ['Tap any number on the navlog (cards or table) to see how to work it out by hand with your own numbers', 'Steps for the metal E6B wind side and calculator side, the plotter, the sectional, the POH and the compass card, plus a quick mental check', 'Pictures of the E6B wind face with your grommet and wind dot, and of the calculator scales for time and fuel', 'Learn: five short lessons (course and distance, wind triangle, true to compass heading, time-speed-distance-fuel, picking an altitude)', 'Practice: endless numbered problems, graded to ±2°, ±2 kt, ±0:30 and ±0.2 gal, with a running score and a Show me how button', 'Learn tab on phone and computer'], checks: '137 of 137 passed', notes: '17 new checks: every one of 18 boxes on every leg has steps whose answer matches the navlog; the true-magnetic-compass chain holds on every leg; the E6B wind-dot method matches the wind-triangle formula in 96 cases to 1e-14 kt; both paper navlogs are reproduced by the hand method (WCA within 1° on all 13 legs, GS within 1 kt on cruise legs); the mental drift check stays within 3°; 500 practice problems are solvable and grading handles tolerances, blanks, mm:ss and headings across north.' },
   { v: 'Build 0.5 · Export', date: 'Dec 11, 2026', status: 'done', items: ['Navlog PDF in the Century Air form’s layout: every box filled, checkpoints with VOR ident and frequency, departure and destination, log time, totals and four lines of notes (altitude rule, weather, terrain and top of descent, fuel)', 'Use my Century Air form: pick your copy of the form once and navlogs print right on it; it stays on your device and is never uploaded', 'Blank practice copy of the form', 'Long routes continue onto more pages, 10 legs each', 'On a phone the PDF opens in the share sheet (save, print, AirDrop, email); on a computer it downloads'], checks: '152 of 152 passed', notes: '15 new checks: every box on the form matches the navlog, taxi fuel goes on the first leg, page breaks every 10 legs with the checkpoint carried over and totals on the last page, symbols the PDF fonts cannot print are swapped, the PDF is the form’s exact page size, a form is recognised by its field names and other PDFs are refused, and filling your form removes its empty fill-in boxes. Checked by eye on the real Century Air form: the numbers sit in their boxes. Your form file is not in the public app, because it belongs to Century Air.' },
+  { v: 'Build 1.1 · Visual checkpoints and airport info', date: 'Dec 12, 2026', status: 'done', items: ['Checkpoints now sit on things you can see: towns, river and highway crossings, lakes, airports and VORs, about every 10 NM (or your setting), with how far left or right of course they are', 'Navlog PDF fills the Airport Information boxes for departure and destination: ATIS (or AWOS/ASOS), Ground, Tower, Departure, CTAF, FSS, UNICOM and field elevation', 'PDF header: sky and wind from the departure forecast, altimeter from the latest METAR, and the runway most into the wind', 'Tower and ATIS frequencies under the airports on the Plan page', 'Checkpoint names wrap neatly in the PDF'], checks: '184 of 184 passed', notes: '18 new checks. Landmark checkpoints keep 5 to 15 NM between them and at least 3 NM before landing; on KCDW to KAVP they find I-287, US 206, the Delaware River and I-380 at the right distances. Frequencies are checked to land in their boxes on the form. Sources: towns of 1,000+ people (GeoNames), Natural Earth rivers, lakes and highways (the river and highway lines are simplified, so a crossing can be up to about a mile off), OurAirports frequencies and runways (confirm frequencies in the Chart Supplement). Small lakes and towers are not in the data yet.' },
   { v: 'Build 1.0 · Release', date: 'Dec 11, 2026', status: 'done', items: ['Install to your home screen: app icon, opens full screen like an app (Android install button; iPhone and iPad via Share, Add to Home Screen)', 'Works with no signal: the app, 16,807 airports, VORs, the PDF tool, your route’s weather, winds and terrain are kept on the phone', 'Save chart for this route: stores the sectional along your course for the cockpit, with progress; tiles you have viewed are kept too', 'Offline badge in the header, and an Offline and install card showing what is saved', 'Release log: newest build open, earlier builds folded'], checks: '166 of 166 passed', notes: '14 new checks: manifest and icon sizes, the built page links them and shows Build 1.0, the service worker compiles and every file it saves exists, chart tiles survive app updates, and a saved chart covers every mile of KCDW to KAVP, PANC to PAFA and TJSJ to TJPS at every zoom (Puerto Rico from the terminal area chart). Tested end to end in a phone browser: saved the KCDW to KAVP chart (147 tiles), went offline, reloaded, and the plan, navlog and chart all worked.' }
 ];
 const DEFAULTS = { from: 'KCDW', to: 'KAVP', date: '2026-12-11', time: '12:00', alt: 4500, spacing: 10, holdOn: true, holdAlt: 2500, holdNm: 10, wdir: 315, wspd: 14, wtmp: -3, tail: '', rpm: 2400, pattern: 1000, fob: 40, taxi: 1.1, reserve: 30, descent: 500, dev: Array(12).fill(''), names: {}, pins: {}, view: 'cards', windMode: 'live', alerts: true, tafSeen: {} };
@@ -363,7 +364,8 @@ try { const saved = JSON.parse(localStorage.getItem('navlog-0.1') || 'null'); if
 const save = () => { try { localStorage.setItem('navlog-0.1', JSON.stringify(S)); } catch (e) {} };
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-let NAV = [], TERR = null, terrBusy = '', terrErr = '', AUTO = {};
+let NAV = [], TERR = null, terrBusy = '', terrErr = '', AUTO = {}, INFO = {}, LMR = null, lmBusy = '', LMIDX = null;
+const LMCELL = {};
 let FEED = null, TZ = null, WIND = null, windBusy = false, windErr = '', windErrKey = '', tzBusy = false;
 const pinKey = () => DEP && DST ? DEP.id + '>' + DST.id : '';
 const PINS = () => { const k = pinKey(); if (!S.pins) S.pins = {}; if (!S.pins[k]) S.pins[k] = { via: [], marks: [] }; return S.pins[k]; };
@@ -422,6 +424,22 @@ function setWindStatus() {
   $('handRow').hidden = false;
   el.textContent = windBusy ? 'Loading forecast winds… using the wind below until they arrive.' : `Couldn't get forecast winds (${windErr || 'pick two airports'}). Using the wind you enter below.`;
 }
+
+/* Visual landmarks (towns, rivers, highways, lakes) for the route, from 1-degree cells */
+async function loadLandmarks() {
+  if (!DEP || !DST || !APTS.length) return;
+  const key = geoKey(); if ((LMR && LMR.key === key) || lmBusy === key) return;
+  lmBusy = key;
+  try {
+    if (!LMIDX) LMIDX = new Set(await fetch('lm/index.json').then(r => r.json()));
+    const RT = E.makeRoute(routeNodes()), keys = NC.lmCells(RT, 4).filter(k => LMIDX.has(k));
+    await Promise.all(keys.filter(k => !LMCELL[k]).map(k => fetch('lm/' + k + '.json').then(r => r.json()).then(j => { LMCELL[k] = j; })));
+    const cands = NC.landmarkCandidates(RT, keys.map(k => LMCELL[k]), APTS, NAV, [DEP.ident, DEP.id, DEP.local, DST.ident, DST.id, DST.local].filter(Boolean));
+    LMR = { key, cands };
+  } catch (e) { LMR = { key, cands: [], failed: true }; }
+  lmBusy = ''; run();
+}
+const freqLine = a => { const f = (INFO[a.ident] || {}).f; if (!f) return ''; const t = f.TWR ? `Tower ${f.TWR}` : f.CTAF ? `CTAF ${f.CTAF}` : ''; const at = f.ATIS ? (/^A[WS]OS/.test(f.ATIS) ? f.ATIS : `ATIS ${f.ATIS}`) : ''; return [t, at].filter(Boolean).join(' · '); };
 
 async function loadTerrain() {
   if (!DEP || !DST) return;
@@ -503,23 +521,26 @@ function routeWx() {
 
 function run() {
   DEP = findApt(S.from); DST = findApt(S.to);
-  $('from-p').textContent = DEP ? `${DEP.name} · ${DEP.city}, ${DEP.region} · elev ${DEP.elev} ft` : 'Not found yet';
-  $('to-p').textContent = DST ? `${DST.name} · ${DST.city}, ${DST.region} · elev ${DST.elev} ft` : 'Not found yet';
+  $('from-p').textContent = DEP ? `${DEP.name} · ${DEP.city}, ${DEP.region} · elev ${DEP.elev} ft` + (freqLine(DEP) ? ' · ' + freqLine(DEP) : '') : 'Not found yet';
+  $('to-p').textContent = DST ? `${DST.name} · ${DST.city}, ${DST.region} · elev ${DST.elev} ft` + (freqLine(DST) ? ' · ' + freqLine(DST) : '') : 'Not found yet';
   const msgs = [];
   if (!DEP || !DST || DEP === DST) { NL = null; render([{ bad: true, t: 'Pick two different airports to build the navlog.' }]); return; }
   const d = S.date ? new Date(S.date + 'T00:00:00') : new Date(), year = d.getFullYear() + (d - new Date(d.getFullYear(), 0, 1)) / 31557600000;
   const [hh, mi] = (S.time || '12:00').split(':').map(Number), cr = +S.alt || 4500;
   const wd = +S.wdir || 0, ws = +S.wspd || 0, wt = isFinite(S.wtmp) ? +S.wtmp : E.isaTemp(cr);
   const P = PINS(), RT = E.makeRoute(routeNodes());
+  const lmOk = LMR && LMR.key === geoKey(), picks = lmOk ? NC.pickCheckpoints(RT.total, +S.spacing || 10, LMR.cands, 3) : null;
+  if (!lmOk) loadLandmarks();
   const marks = P.marks.map(m => { const q = RT.project(m.lat, m.lon); return { d: q.d, name: m.name, note: Math.abs(q.xtk) < 0.05 ? 'on course' : Math.abs(q.xtk).toFixed(1) + ' NM ' + (q.xtk > 0 ? 'R' : 'L') }; });
-  NL = E.build({ via: P.via, extraPoints: marks, dep: { id: DEP.id, lat: DEP.lat, lon: DEP.lon, elev: DEP.elev }, dest: { id: DST.id, lat: DST.lat, lon: DST.lon, elev: DST.elev }, cruiseAlt: cr, spacingNm: +S.spacing,
+  NL = E.build({ via: P.via, extraPoints: marks, autoCps: picks && picks.length ? picks : null, dep: { id: DEP.id, lat: DEP.lat, lon: DEP.lon, elev: DEP.elev }, dest: { id: DST.id, lat: DST.lat, lon: DST.lon, elev: DST.elev }, cruiseAlt: cr, spacingNm: +S.spacing,
     hold: S.holdOn && S.holdAlt ? { alt: +S.holdAlt, untilNm: +S.holdNm || 0 } : null, rpm: +S.rpm, fobGal: +S.fob, taxiGal: +S.taxi, reserveMin: +S.reserve, depClockMin: hh * 60 + mi, decimalYear: year,
     winds: liveWinds() ? (lat, lon, a, clock) => WIND.sampler(lat, lon, a, WIND.t0 + (clock - (hh * 60 + mi)) * 60000) : (lat, lon, a) => ({ dir: wd, spd: ws, oat: wt + 1.98 * (cr - a) / 1000 }), wmm, deviation, descentFpm: +S.descent || 500, patternAgl: +S.pattern || 1000 });
   NL.warnings.forEach(w => msgs.push({ bad: true, t: w }));
   if (S.windMode !== 'manual' && !liveWinds()) loadWinds();
   /* landmarks, VOR cross-checks, terrain */
   AUTO = {};
-  if (APTS.length) (NL.points || []).forEach(c => { if (!/^CP\d+$/.test(c.name)) return; const lm = NC.landmark(c.lat, c.lon, APTS, NAV, 3, [DEP.id, DST.id, DEP.ident, DST.ident, DEP.local, DST.local]); if (lm) { const q = NL.route.project(lm.lat, lm.lon); AUTO[c.name] = lm.name + ' · ' + (Math.abs(q.xtk) < 0.05 ? 'on course' : Math.abs(q.xtk).toFixed(1) + ' NM ' + (q.xtk > 0 ? 'R' : 'L')); } });
+  if (picks) (NL.points || []).forEach(c => { if (!c.auto) return; const pk = picks.find(x => Math.abs(x.d - c.d) < 1e-6); if (pk && pk.label) AUTO[c.name] = pk.label; });
+  if (APTS.length) (NL.points || []).forEach(c => { if (!c.auto || AUTO[c.name]) return; const lm = NC.landmark(c.lat, c.lon, APTS, NAV, 3, [DEP.id, DST.id, DEP.ident, DST.ident, DEP.local, DST.local]); if (lm) { const q = NL.route.project(lm.lat, lm.lon); AUTO[c.name] = lm.name + ' · ' + (Math.abs(q.xtk) < 0.05 ? 'on course' : Math.abs(q.xtk).toFixed(1) + ' NM ' + (q.xtk > 0 ? 'R' : 'L')); } });
   if (NAV.length) NL.legs.forEach(l => { l.vor = NC.vorFix(l.lat, l.lon, NAV, 40, E.inverse, (a, o) => wmm(a, o, 0, year)); });
   NL.terrain = null;
   if (TERR && TERR.key === geoKey() && NL.legs.length) {
@@ -631,7 +652,7 @@ ${saved ? '<div class="hint" style="color:var(--good)">Saved on this device for 
   });
   $('wxAmend').innerHTML = notes.map(n => `<div class="msg bad" style="background:var(--warnbg);color:var(--warn)"><div style="flex:1"><b>${esc(n.id)} has a new TAF</b>, issued ${esc(lclock(Date.parse(n.iss)))}${esc(ab)}. Review the forecast below.</div><button class="btn ghost" type="button" data-seen="${esc(n.id)}" data-iss="${esc(n.iss)}" style="min-height:44px">Got it</button></div>`).join('');
 }
-const nameOf = l => S.names[l.to] || (/^CP\d+$/.test(l.to) ? (AUTO[l.to] || l.to.replace('CP', 'Checkpoint ') + ' NM') : l.note ? l.to + ' · ' + l.note : l.turn ? l.to + ' · turn' : l.to);
+const nameOf = l => S.names[l.to] || (l.auto ? (AUTO[l.to] || 'Checkpoint ' + Math.round(NL.totalNm - l.remNm) + ' NM') : l.note ? l.to + ' · ' + l.note : l.turn ? l.to + ' · turn' : l.to);
 const vorTxt = l => l.vor ? `${l.vor.id} ${l.vor.freq.toFixed(2)} R-${r3(l.vor.radial)} ${l.vor.nm.toFixed(0)} NM` : '';
 function renderNavlog() {
   const body = $('nlBody'); if (!NL || !NL.legs.length) { body.innerHTML = ''; return; }
@@ -735,7 +756,15 @@ function exportCtx() {
   notes.push(cloud ? '!! ' + cloud.t : RWX && RWX.dst.at && RWX.dst.at.main ? `Weather at arrival (${RWX.dst.t.row[0]} TAF): ${WX.periodText(RWX.dst.at.main)}.` : 'Weather: get a briefing; no TAF period loaded for this time.');
   notes.push((terr ? (terr.bad ? '!! ' : '') + terr.t + ' ' : '') + `Top of descent ${NL.tod.nmBefore.toFixed(1)} NM before ${DST.id}.`);
   notes.push(`Fuel ${(+S.fob).toFixed(1)} gal usable, taxi ${(+S.taxi).toFixed(1)}, land with ${NL.fuelRem.toFixed(1)} gal (${S.reserve}-min reserve ${NL.reserve.gal.toFixed(1)}). Made with Navlog Builder: planning aid, verify with a current chart and briefing.`);
-  return { dep: { id: DEP.id, name: DEP.name, elev: DEP.elev }, dst: { id: DST.id, name: DST.name, elev: DST.elev }, depClock: hh * 60 + mi, tz: abbr, taxi: +S.taxi, names: l => nameOf(l),
+  const header = {}, dpT = RWX && RWX.dep && RWX.dep.t ? RWX.dep.t.row[0] : 'TAF', dp = RWX && RWX.dep && RWX.dep.at && RWX.dep.at.main, dm = RWX && RWX.dep && RWX.dep.m ? WX.decodeMetar(RWX.dep.m.row[1]) : null;
+  const code = sky => !sky || !sky.length ? 'SKC' : sky.map(x => x[0] + (x[1] != null ? String(Math.round(x[1] / 100)).padStart(3, '0') : '')).join(' ');
+  const wtxt = (d, v) => v === 0 ? 'calm' : (d == null || d === 'VRB' ? 'VRB' : String(d).padStart(3, '0')) + '/' + v;
+  if (dp) { header.sky = code(dp[3]) + ' (' + dpT + ' TAF)'; if (dp[5] != null) header.wind = wtxt(dp[4], dp[5]); }
+  else if (dm) { header.sky = code(dm.sky) + ' (METAR)'; if (dm.wspd != null) header.wind = wtxt(dm.wdir, dm.wspd); }
+  if (dm && dm.altimeter) header.alt = dm.altimeter.toFixed(2);
+  const wd = dp ? dp[4] : dm ? dm.wdir : null, ws = dp ? dp[5] : dm ? dm.wspd : null, rw = window.NavExport.bestRunway((INFO[DEP.ident] || {}).r, wd === 'VRB' ? null : wd, ws);
+  if (rw) header.rwy = 'Rwy ' + rw.id + (rw.calm ? ' (longest)' : ' (wind)');
+  return { header, dep: { id: DEP.id, name: DEP.name, elev: DEP.elev, freq: (INFO[DEP.ident] || {}).f }, dst: { id: DST.id, name: DST.name, elev: DST.elev, freq: (INFO[DST.ident] || {}).f }, depClock: hh * 60 + mi, tz: abbr, taxi: +S.taxi, names: l => nameOf(l),
     totals: { dist: NL.totalNm.toFixed(1), ete: mmss(NL.eteMin), fuel: NL.fuelUsed.toFixed(1) }, notes };
 }
 async function deliver(bytes, name) {
@@ -799,13 +828,13 @@ function drawMap() {
   L.polyline(line, { color: '#fff', weight: 8, opacity: .85, interactive: false }).addTo(OVL);
   L.polyline(line, { color: '#A3216F', weight: 4, interactive: false }).addTo(OVL);
   NL.points.forEach((c, i) => {
-    const end = i === 0 || i === NL.points.length - 1, auto = /^CP\d+$/.test(c.name);
+    const end = i === 0 || i === NL.points.length - 1, auto = !!c.auto;
     let m;
     if (end) m = L.circleMarker([c.lat, c.lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#14233C', fillOpacity: 1 });
     else if (c.turn) m = L.marker([c.lat, c.lon], { icon: ico('dia', 18), keyboard: false });
     else if (!auto) m = L.marker([c.lat, c.lon], { icon: ico('pin', 22), keyboard: false });
     else m = L.circleMarker([c.lat, c.lon], { radius: 5, color: '#14233C', weight: 2, fillColor: '#fff', fillOpacity: 1 });
-    const lbl = end ? c.name : auto ? c.name.replace('CP', '') : c.name;
+    const lbl = end ? c.name : auto ? String(Math.round(c.d)) : c.name;
     m.bindTooltip(lbl, { permanent: true, direction: 'right', offset: [8, 0], className: 'cpl' + (auto || end ? '' : ' mk') }).addTo(OVL);
     m.on('click', ev => { L.DomEvent.stopPropagation(ev); onTap(L.latLng(c.lat, c.lon)); });
   });
@@ -903,7 +932,7 @@ async function renderOffline() {
     : '<p style="margin:0">On Android: open the browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>. On a computer, use the install icon in Chrome or Edge’s address bar.</p>';
   const ib = $('doInstall'); if (ib) ib.addEventListener('click', async () => { DEFER.prompt(); try { await DEFER.userChoice; } catch (e) {} DEFER = null; renderOffline(); });
   const sw = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
-  const apt = await hasCached('navlog-1.0', 'airports.json'), tiles = await cacheCount('navlog-tiles'), wx = lsGet('nb-wx-route'), wind = lsGet('nb-wind'), terr = lsGet('nb-terr');
+  const apt = await hasCached('navlog-1.1', 'airports.json'), tiles = await cacheCount('navlog-tiles'), wx = lsGet('nb-wx-route'), wind = lsGet('nb-wind'), terr = lsGet('nb-terr');
   const item = (ok, t, sub) => `<div class="prow"><span style="font-size:18px;color:var(${ok ? '--good' : '--soft'})">${ok ? '✓' : '○'}</span><div>${esc(t)}<small>${esc(sub)}</small></div><span></span></div>`;
   $('offList').innerHTML = [
     item(!!sw, 'App saved on this device', sw ? 'Opens with no signal' : 'Open the app once online to save it'),
@@ -932,7 +961,8 @@ fetch('airports.json').then(r => r.json()).then(rows => {
   for (const r of rows) { const o = Object.assign(aptObj(r), { raw: r }); [r[0], r[1], r[2]].forEach(c => { if (c && !IDX.has(c)) IDX.set(c, o); }); }
   wireApt('from'); wireApt('to'); run();
   loadFeeds().then(run); loadTz().then(run);
-  fetch('navaids.json').then(r => r.json()).then(j => { NAV = j.rows || []; run(); }).catch(() => {});
+  fetch('navaids.json').then(r => r.json()).then(j => { NAV = j.rows || []; LMR = null; run(); }).catch(() => {});
+  fetch('aptinfo.json').then(r => r.json()).then(j => { INFO = j; run(); }).catch(() => {});
 }).catch(() => { $('from-p').textContent = 'Could not load the airport list. Reload the page.'; });
 }
 </script>

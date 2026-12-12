@@ -50,6 +50,20 @@ const ctxFor = NL => ({ dep: { id: NL.legs[0].from, name: 'Departure field', ele
   const noFields = !onf.catalog.get(P.PDFName.of('AcroForm')) && onf.getPages().every(p => { const a = p.node.lookup(P.PDFName.of('Annots')); return !a || a.size() === 0; });
   check('Filling the pilot\'s form keeps one copy of it per page and removes its empty boxes', onf.getPageCount() === pb.length && noFields, onf.getPageCount() + ' pages; AcroForm ' + !!onf.catalog.get(P.PDFName.of('AcroForm')) + '');
 
+  /* 6. Build 1.1: airport information, altimeter and runway */
+  const kcdw = [['04', '22', 30.1, 4552, 'ASP'], ['10', '28', 83.0, 3719, 'ASPH-G']];
+  check('Runway into the wind: 310/12 at KCDW is runway 28', X.bestRunway(kcdw, 310, 12).id === '28');
+  check('Runway into the wind: 040/10 is runway 04; calm picks the longest', X.bestRunway(kcdw, 40, 10).id === '04' && X.bestRunway(kcdw, null, 0).calm && ['04', '22'].includes(X.bestRunway(kcdw, null, 0).id));
+  const drawn = [], fakePage = { drawText: (t, o) => drawn.push({ t, x: o.x, y: o.y }) }, font = { widthOfTextAtSize: (t, z) => t.length * z * 0.5 };
+  const cx = Object.assign(ctxFor(A), { header: { sky: 'SCT035 (KTEB TAF)', wind: '310/12', alt: '29.92', rwy: 'Rwy 28 (wind)' } });
+  cx.dep.freq = { ATIS: '135.5', GND: '121.9', TWR: '119.8', DEP: '119.2', CTAF: '119.8', UNIC: '122.95' }; cx.dst.freq = { ATIS: '111.6', TWR: '120.1', FSS: '122.2' };
+  X.fill(fakePage, { rgb: () => 0 }, font, font, X.pages(A, cx)[0], cx);
+  const inBox = (t, x0, y0, x1, y1) => drawn.some(d => d.t === t && d.x >= x0 && d.x <= x1 && d.y >= y0 && d.y <= y1);
+  check('Departure frequencies land in their boxes (ATIS, Ground, Tower, Departure, UNICOM)', inBox('135.5', 790, 410, 823, 425) && inBox('121.9', 790, 393, 823, 408) && inBox('119.8', 790, 376, 823, 392) && inBox('119.2', 790, 359, 823, 375) && inBox('122.95', 790, 309, 823, 323));
+  check('Destination frequencies land in their boxes (ATIS, Tower, FSS)', inBox('111.6', 789, 242, 823, 257) && inBox('120.1', 789, 210, 823, 225) && inBox('122.2', 789, 159, 823, 175));
+  check('Header gets sky, wind, altimeter and runway', inBox('29.92', 489, 516, 553, 536) && inBox('Rwy 28 (wind)', 754, 516, 823, 536) && inBox('310/12', 754, 537, 823, 558) && drawn.some(d => d.t.startsWith('SCT035')));
+  check('Offsets stay on one line in checkpoint names', X.wrap('Sparta · 2.3 NM R', 16, 3) === 'Sparta 2.3 NM R' || !/\n[LR]$/.test(X.wrap('Sparta · 2.3 NM R', 16, 3)));
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 })();

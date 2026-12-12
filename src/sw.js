@@ -2,8 +2,8 @@
    App files: network first (with a short timeout), saved copy when there is no signal.
    Chart tiles: saved copy first, kept across app updates, trimmed to the newest 4,000.
    Weather, winds, terrain: network first, last copy when offline. */
-const APP = 'navlog-1.0', TILES = 'navlog-tiles', DATA = 'navlog-data', TILE_MAX = 4000;
-const CORE = ['./', './index.html', './airports.json', './navaids.json', './pdf-lib.min.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const APP = 'navlog-1.1', TILES = 'navlog-tiles', DATA = 'navlog-data', TILE_MAX = 4000;
+const CORE = ['./', './index.html', './airports.json', './navaids.json', './aptinfo.json', './lm/index.json', './pdf-lib.min.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(APP).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== APP && k !== TILES && k !== DATA).map(k => caches.delete(k)))).then(() => self.clients.claim()));

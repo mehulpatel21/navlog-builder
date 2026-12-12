@@ -121,6 +121,98 @@
     out.sort(function (a, b) { return a.z - b.z; });
     return maxTiles && out.length > maxTiles ? out.slice(0, maxTiles) : out;
   }
-  var api = { tileXY: tileXY, routeTiles: routeTiles, inPR: inPR, hav: hav, nearest: nearest, snap: snap, landmark: landmark, vorFix: vorFix, corridor: corridor, elevationUrls: elevationUrls, terrainProfile: terrainProfile, terrainCheck: terrainCheck, altAt: altAt, shortName: shortName };
+  /* ---------- Visual landmarks for checkpoints ---------- */
+  /* Landmark cells (1 degree) the route corridor touches */
+  function lmCells(route, bufNm) {
+    var keys = {}, n = Math.max(2, Math.ceil(route.total / 2));
+    for (var i = 0; i <= n; i++) {
+      var p = route.at(route.total * i / n), dLat = bufNm / 60, dLon = bufNm / (60 * Math.max(0.05, Math.cos(p.lat * D2R)));
+      [[-1, -1], [-1, 1], [1, -1], [1, 1], [0, 0]].forEach(function (s) { keys[Math.floor(p.lat + s[0] * dLat) + '_' + Math.floor(p.lon + s[1] * dLon)] = 1; });
+    }
+    return Object.keys(keys).sort();
+  }
+  /* Fast projection onto the route from samples every 0.5 NM (good to a few metres) */
+  function projector(route) {
+    var n = Math.max(2, Math.ceil(route.total / 0.5)), S = [];
+    for (var i = 0; i <= n; i++) { var d = route.total * i / n, p = route.at(d); S.push({ d: d, lat: p.lat, lon: p.lon }); }
+    return function (lat, lon) {
+      var best = 0, bd = 1e9;
+      for (var i = 0; i < S.length; i++) { var dl = S[i].lat - lat, dn = (S[i].lon - lon) * Math.cos(lat * D2R), q = dl * dl + dn * dn; if (q < bd) { bd = q; best = i; } }
+      var a = S[Math.max(0, best - 1)], b = S[Math.min(S.length - 1, best + 1)], k = Math.cos(lat * D2R);
+      var ax = (a.lon - lon) * k * 60, ay = (a.lat - lat) * 60, bx = (b.lon - lon) * k * 60, by = (b.lat - lat) * 60, vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy || 1e-12;
+      var t = Math.max(0, Math.min(1, -(ax * vx + ay * vy) / L2)), px = ax + vx * t, py = ay + vy * t;
+      var cross = vx * (-ay) - vy * (-ax); /* sign: point right of course when negative in this frame */
+      var off = Math.hypot(px, py);
+      return { d: a.d + (b.d - a.d) * t, xtk: cross < 0 ? off : -off, abs: off };
+    };
+  }
+  /* Candidate landmarks near the course: towns, lakes, river and highway crossings, airports, VORs */
+  function landmarkCandidates(route, cells, airports, navaids, skipIds, maxOff) {
+    var P = projector(route), out = [], seenLine = {}, mo = maxOff || 2.5, skip = skipIds || [], tot = route.total;
+    function near(lat, lon) { var q = P(lat, lon); return q.abs <= mo && q.d > 0.5 && q.d < tot - 0.5 ? q : null; }
+    cells.forEach(function (c) {
+      (c.t || []).forEach(function (t) { var q = near(t[1], t[2]); if (q) out.push({ kind: 'town', name: t[0], d: q.d, xtk: q.xtk, lat: t[1], lon: t[2] }); });
+      ['r', 'h', 'w'].forEach(function (k) {
+        (c[k] || []).forEach(function (f) {
+          var key = k + f[0] + ':' + f[2][0].join(','); if (seenLine[key]) return; seenLine[key] = 1;
+          var pts = f[2], prev = null, bestW = null;
+          for (var i = 0; i < pts.length; i++) {
+            var q = P(pts[i][0], pts[i][1]);
+            if (k === 'w' && q.abs <= mo && q.d > 0.5 && q.d < tot - 0.5 && (!bestW || q.abs < bestW.abs)) bestW = q;
+            if (prev && prev.xtk * q.xtk < 0 && Math.abs(prev.d - q.d) < 3) {
+              var f2 = Math.abs(prev.xtk) / (Math.abs(prev.xtk) + Math.abs(q.xtk)), d = prev.d + (q.d - prev.d) * f2;
+              if (d > 0.5 && d < tot - 0.5 && k !== 'w') out.push({ kind: k === 'h' ? (/^I-/.test(f[1]) ? 'interstate' : 'highway') : 'river', name: f[1], d: d, xtk: 0, cross: true });
+              if (k === 'w') bestW = { d: d, xtk: 0, abs: 0 };
+            }
+            prev = q;
+          }
+          if (bestW) out.push({ kind: 'lake', name: f[1], d: bestW.d, xtk: bestW.xtk, over: bestW.abs === 0 });
+        });
+      });
+    });
+    (airports || []).forEach(function (r) {
+      if (skip.indexOf(r[0]) >= 0 || skip.indexOf(r[1]) >= 0 || skip.indexOf(r[2]) >= 0 || r[9] === 'w') return;
+      var q = near(r[6], r[7]); if (q) out.push({ kind: /strip|ranch|farm|private|seaplane|heli/i.test(r[3]) ? 'strip' : r[9] === 's' ? 'airport' : 'bigairport', name: aptLabel(r), d: q.d, xtk: q.xtk, lat: r[6], lon: r[7] });
+    });
+    (navaids || []).forEach(function (r) { if (!/^VOR/.test(r[2])) return; var q = near(r[4], r[5]); if (q) out.push({ kind: 'vor', name: r[0] + ' ' + (r[2] === 'VORTAC' ? 'VORTAC' : 'VOR'), d: q.d, xtk: q.xtk, lat: r[4], lon: r[5] }); });
+    /* the same river or highway can cross twice within a mile on simplified lines: keep one */
+    out.sort(function (a, b) { return a.d - b.d; });
+    return out.filter(function (c, i) { return !(c.cross && out.slice(0, i).some(function (o) { return o.cross && o.name === c.name && Math.abs(o.d - c.d) < 1.5; })); });
+  }
+  var LM_W = { interstate: 9, bigairport: 8.5, river: 8.5, lake: 8, town: 8, highway: 7, airport: 6.5, vor: 6, strip: 3.5 };
+  function lmLabel(c) {
+    var off = Math.abs(c.xtk), side = c.xtk > 0 ? 'R' : 'L';
+    if (c.cross) return c.name + ' crossing';
+    if (c.kind === 'lake' && c.over) return 'over ' + c.name;
+    return c.name + (off < 0.3 ? ' (overhead)' : ' · ' + off.toFixed(1) + ' NM ' + side);
+  }
+  /* Checkpoints about every `spacing` NM, placed on landmarks where possible.
+     Chooses the chain of points (landmarks, or plain distance marks scored 0) whose gaps stay between
+     half and one-and-a-half times the spacing and whose landmark scores add up highest.
+     Returns [{ d, label, kind }] (label null for a plain distance mark). */
+  function pickCheckpoints(total, spacing, cands, minLast) {
+    var ml = minLast == null ? 3 : minLast, lo = Math.max(2, spacing * 0.5), hi = spacing * 1.5, nodes = [];
+    if (total - ml < lo) return [];
+    cands.forEach(function (c) { if (c.d >= lo && c.d <= total - ml) nodes.push({ d: c.d, sc: (LM_W[c.kind] || 5) - 1.0 * Math.abs(c.xtk), c: c }); });
+    for (var f = Math.ceil(lo); f <= total - ml; f += 0.5) nodes.push({ d: f, sc: 0, c: null });
+    nodes.sort(function (a, b) { return a.d - b.d; });
+    var best = nodes.map(function () { return -1e9; }), from = nodes.map(function () { return -1; });
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (n.d >= lo && n.d <= hi) best[i] = n.sc - 0.25 * Math.abs(n.d - spacing);
+      for (var k = 0; k < i; k++) {
+        var g = n.d - nodes[k].d; if (g < lo || g > hi || best[k] <= -1e8) continue;
+        if (nodes[k].c && n.c && nodes[k].c.kind === n.c.kind && nodes[k].c.name === n.c.name) continue;
+        var v = best[k] + n.sc - 0.25 * Math.abs(g - spacing);
+        if (v > best[i]) { best[i] = v; from[i] = k; }
+      }
+    }
+    var end = -1, endV = -1e9;
+    for (var e = 0; e < nodes.length; e++) { var rest = total - nodes[e].d; if (rest >= ml - 1e-9 && rest <= hi && best[e] > endV) { endV = best[e]; end = e; } }
+    if (end < 0) return [];
+    var chain = []; for (var x = end; x >= 0; x = from[x]) chain.unshift(nodes[x]);
+    return chain.map(function (n) { return { d: n.d, label: n.c ? lmLabel(n.c) : null, kind: n.c ? n.c.kind : null }; });
+  }
+  var api = { lmCells: lmCells, projector: projector, landmarkCandidates: landmarkCandidates, pickCheckpoints: pickCheckpoints, lmLabel: lmLabel, tileXY: tileXY, routeTiles: routeTiles, inPR: inPR, hav: hav, nearest: nearest, snap: snap, landmark: landmark, vorFix: vorFix, corridor: corridor, elevationUrls: elevationUrls, terrainProfile: terrainProfile, terrainCheck: terrainCheck, altAt: altAt, shortName: shortName };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NavChart = api;
 })(this);

@@ -16,7 +16,7 @@ check('Has a maskable icon for Android and a 180 px icon for iPhone', man.icons.
 /* 2. Built site */
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 check('Page links the manifest and home-screen icon', html.includes('rel="manifest"') && html.includes('rel="apple-touch-icon"'));
-check('Version shown is Build 1.0', html.includes('id="ver">Build 1.0<'));
+check('Version shown is Build 1.1', html.includes('id="ver">Build 1.1<'));
 check('No unfilled build placeholders', !/\/\*(WMM|ENGINE|WEATHER|CHART|TEACH|EXPORT|LEAFLET|LEAFLET_CSS)\*\//.test(html));
 const sw = fs.readFileSync(path.join(root, 'src/sw.js'), 'utf8');
 let swOk = true; try { new Function('self', 'caches', 'fetch', sw); } catch (e) { swOk = false; }
@@ -38,6 +38,13 @@ for (const [k, [a, b]] of Object.entries(routes)) {
 }
 const tx = C.tileXY(40.875, -74.28, 12);
 check('Tile numbering matches the tile the FAA service served for KCDW (zoom 12: x 1202, y 1537)', tx.x === 1202 && tx.y === 1537, `x ${tx.x}, y ${tx.y}`);
+
+/* 4. Build 1.1 data */
+const info = JSON.parse(fs.readFileSync(path.join(dist, 'aptinfo.json'), 'utf8'));
+const band = v => { const n = parseFloat(String(v).replace(/^A[WS]OS /, '')); return n >= 108 && n <= 137; };
+check('Airport frequencies and runways for KCDW, KAVP, PANC, TJSJ', ['KCDW', 'KAVP', 'PANC', 'TJSJ'].every(k => info[k] && info[k].f && info[k].f.TWR && info[k].r && info[k].r.length) && Object.values(info).every(v => !v.f || Object.values(v.f).every(band)), Object.keys(info).length + ' airports');
+const lmIdx = new Set(JSON.parse(fs.readFileSync(path.join(dist, 'lm/index.json'), 'utf8')));
+check('Landmark cells are in the site for all three test routes', ['40_-75', '41_-76', '61_-150', '64_-148', '18_-67'].every(k => lmIdx.has(k) && fs.existsSync(path.join(dist, 'lm', k + '.json'))), lmIdx.size + ' cells');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
